@@ -95,6 +95,74 @@
     }
   },
 
+  "promoCampaigns": [
+    {
+      "id": "cyber-week",
+      "theme": "amber",
+      "enabled": true,
+      "startDate": "2026-11-30T21:00:00-05:00",
+      "titlePrefix": "CYBER",
+      "titleHighlight": "WEEK",
+      "codeLabel": "Código:",
+      "copiedLabel": "¡Copiado!",
+      "copyAriaTemplate": "Copiar código {code}",
+      "banners": {
+        "yearly": [
+          {
+            "badge": "30% OFF",
+            "badgeStyle": "solid",
+            "label": "en plan anual",
+            "code": "CYBER30"
+          }
+        ],
+        "lifetime": [
+          {
+            "badge": "30% OFF",
+            "badgeStyle": "solid",
+            "label": "en pago único y a cuotas",
+            "code": "CYBER30"
+          }
+        ]
+      },
+      "overrides": {
+        "basic-yearly": {
+          "price": 409,
+          "crossedPrice": 584,
+          "savingsText": "Ahorras $175 USD en Cyber Week",
+          "promoCode": "CYBER30"
+        },
+        "plus-yearly": {
+          "price": 516,
+          "crossedPrice": 737,
+          "savingsText": "Ahorras $221 USD en Cyber Week",
+          "promoCode": "CYBER30"
+        },
+        "basic-lifetime": {
+          "price": 619,
+          "crossedPrice": 884,
+          "savingsText": "Ahorras $265 USD en Cyber Week",
+          "promoCode": "CYBER30",
+          "installments": {
+            "text": "6 pagos de $104 USD",
+            "disclaimer": "Valor final usando código CYBER30",
+            "promoCode": "CYBER30"
+          }
+        },
+        "plus-lifetime": {
+          "price": 829,
+          "crossedPrice": 1184,
+          "savingsText": "Ahorras $355 USD en Cyber Week",
+          "promoCode": "CYBER30",
+          "installments": {
+            "text": "7 pagos de $118 USD",
+            "disclaimer": "Valor final usando código CYBER30",
+            "promoCode": "CYBER30"
+          }
+        }
+      }
+    }
+  ],
+
   "plans": {
     "yearly": {
       "basic": {

@@ -580,6 +580,22 @@ const BlackFridayGoldBanner = ({ banner, countdown }) => {
 
 // Diseño Cyber Week (negro + naranja/ámbar cálido, ciclo automático cada 48 horas)
 const CyberWeekBanner = ({ banner, countdown }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyCode = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!banner.code) return;
+
+    navigator.clipboard.writeText(banner.code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    }).catch(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    });
+  };
+
   return (
     <aside
       aria-label="Announcement"
@@ -588,7 +604,7 @@ const CyberWeekBanner = ({ banner, countdown }) => {
       <DarkHorizonEffects palette={CYBER_WEEK_PALETTE} />
 
       <div className="container mx-auto px-3 sm:px-6 py-2 sm:py-2.5 relative z-10 font-sans">
-        <div className="flex flex-wrap lg:flex-nowrap items-center justify-center gap-x-4 xl:gap-x-7 gap-y-1.5">
+        <div className="flex flex-wrap xl:flex-nowrap items-center justify-center gap-x-4 xl:gap-x-6 gap-y-1.5">
           {/* Grupo 1: Título CYBER WEEK + Descuento -30% OFF en píldora inclinada */}
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-3 sm:gap-x-5 xl:gap-x-6 gap-y-1">
             {/* Título CYBER WEEK con línea luminosa ámbar debajo */}
@@ -654,12 +670,52 @@ const CyberWeekBanner = ({ banner, countdown }) => {
           </div>
 
           <span
-            className="hidden lg:inline-block h-9 w-px bg-gradient-to-b from-transparent via-[#ff9a00]/75 to-transparent shrink-0"
+            className="hidden xl:inline-block h-9 w-px bg-gradient-to-b from-transparent via-[#ff9a00]/75 to-transparent shrink-0"
             aria-hidden="true"
           />
 
-          {/* Grupo 2: Contador regresivo cíclico cada 48h */}
-          <TabularCountdown banner={banner} countdown={countdown} />
+          {/* Grupo 2: Botón código CYBER30 + Contador regresivo cíclico cada 48h */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 sm:gap-4 shrink-0">
+            {banner.code && (
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                aria-label={banner.copyAria || `Copiar ${banner.code}`}
+                title={banner.copyAria || `Copiar ${banner.code}`}
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg border border-[#ff9a00]/80 hover:border-[#ffb84d] bg-[#1a0d02]/75 hover:bg-[#2a1503]/85 active:scale-95 transition-all cursor-pointer group shadow-[0_0_12px_rgba(255,154,0,0.18)] focus:outline-none focus:ring-1 focus:ring-[#ff9a00] shrink-0"
+              >
+                {copied ? (
+                  <>
+                    <Check size={14} className="text-emerald-400 stroke-[2.5] shrink-0" />
+                    <span className="font-bold text-emerald-300 text-xs sm:text-sm whitespace-nowrap">
+                      {banner.copied || '¡Copiado!'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    {banner.codeLabel && (
+                      <span className="hidden sm:inline text-white/85 font-normal text-xs sm:text-sm whitespace-nowrap">
+                        {banner.codeLabel}
+                      </span>
+                    )}
+                    <span className="font-black tracking-wider text-white text-xs sm:text-sm whitespace-nowrap">
+                      {banner.code}
+                    </span>
+                    <Copy size={14} className="text-[#ff9a00] group-hover:text-[#ffd080] transition-colors shrink-0" />
+                  </>
+                )}
+              </button>
+            )}
+
+            {banner.code && countdown.isActive && !countdown.isExpired && (
+              <span
+                className="inline-block h-7 w-px bg-gradient-to-b from-transparent via-[#ff9a00]/75 to-transparent shrink-0"
+                aria-hidden="true"
+              />
+            )}
+
+            <TabularCountdown banner={banner} countdown={countdown} />
+          </div>
         </div>
       </div>
     </aside>

@@ -78,6 +78,10 @@
         "discount": "-30%",
         "discountSuffix": "OFF",
         "subtitle": "ON ONE-TIME & INSTALLMENTS",
+        "codeLabel": "Use code:",
+        "code": "CYBER30",
+        "copied": "Copied!",
+        "copyAria": "Copy discount code CYBER30",
         "endsIn": "Ends in:",
         "timeLabels": {
           "d": "days",

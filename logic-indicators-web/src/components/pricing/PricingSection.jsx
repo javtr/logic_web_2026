@@ -39,26 +39,59 @@ const parseTimestamp = (dateStr) => {
   return Number.isNaN(ms) ? null : ms;
 };
 
-const isBlackFridayActive = (bfConfig, nowMs) => {
-  if (!bfConfig || bfConfig.enabled !== true) return false;
+const PROMO_THEMES = {
+  gold: {
+    lineGradient: 'via-[#d49a24]/60 to-[#f6b82d]',
+    highlightClass: 'text-[#f6b82d]',
+    highlightGlow: '0 0 18px rgba(246, 184, 45, 0.35)',
+    solidBadge: 'bg-[#f6b82d] text-[#0b0e14] shadow-[0_0_14px_rgba(246,184,45,0.28)]',
+    textBadge: 'text-[#f6b82d]',
+    copyBtn: 'border-[#d49a24]/75 bg-[#1a1204]/60 hover:border-[#f6b82d] hover:bg-[#2a1d06]/75 focus:ring-[#f6b82d]',
+    copyIcon: 'text-[#f6b82d] group-hover:text-[#ffd86b]',
+  },
+  amber: {
+    lineGradient: 'via-[#ff7a00]/60 to-[#ff9a00]',
+    highlightClass: 'text-[#ff9a00]',
+    highlightGlow: '0 0 18px rgba(255, 154, 0, 0.42)',
+    solidBadge: 'bg-[#ff9a00] text-[#0b0e14] shadow-[0_0_14px_rgba(255,154,0,0.32)]',
+    textBadge: 'text-[#ff9a00]',
+    copyBtn: 'border-[#ff9a00]/80 bg-[#1a0d02]/70 hover:border-[#ffb84d] hover:bg-[#2a1503]/85 focus:ring-[#ff9a00]',
+    copyIcon: 'text-[#ff9a00] group-hover:text-[#ffd080]',
+  },
+};
 
-  if (import.meta.env.DEV && typeof window !== 'undefined') {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('promo') === 'black-friday' || params.get('banner') === 'black-friday') {
-      return true;
-    }
-  }
-
-  const startMs = parseTimestamp(bfConfig.startDate);
-  const finalMs = parseTimestamp(bfConfig.finalDate);
+const isCampaignActive = (campaign, nowMs) => {
+  if (!campaign || campaign.enabled !== true) return false;
+  const startMs = parseTimestamp(campaign.startDate);
+  const finalMs = parseTimestamp(campaign.finalDate);
   if (startMs !== null && nowMs < startMs) return false;
   if (finalMs !== null && nowMs >= finalMs) return false;
   return true;
 };
 
-const applyPlanPromo = (plan, bfConfig, promoActive) => {
-  if (!promoActive || !plan?.id) return plan;
-  const override = bfConfig?.overrides?.[plan.id];
+const resolveActivePromo = (section, nowMs) => {
+  const candidates = [
+    ...(Array.isArray(section?.promoCampaigns) ? section.promoCampaigns : []),
+    ...(section?.blackFriday ? [{ id: 'black-friday', theme: 'gold', ...section.blackFriday }] : []),
+  ].filter(Boolean);
+
+  if (candidates.length === 0) return null;
+
+  if (import.meta.env.DEV && typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    const preview = params.get('promo') || params.get('banner');
+    if (preview) {
+      const matched = candidates.find((c) => c.id === preview || c.theme === preview);
+      if (matched) return matched;
+    }
+  }
+
+  return candidates.find((campaign) => isCampaignActive(campaign, nowMs)) || null;
+};
+
+const applyPlanPromo = (plan, promoConfig) => {
+  if (!promoConfig || !plan?.id) return plan;
+  const override = promoConfig?.overrides?.[plan.id];
   if (!override) return plan;
 
   return {
@@ -73,15 +106,17 @@ const applyPlanPromo = (plan, bfConfig, promoActive) => {
   };
 };
 
-// Botón reutilizable para copiar códigos promocionales (BF40 / BF30) al portapapeles
+// Botón reutilizable para copiar códigos promocionales (CYBER30 / BF40 / BF30) al portapapeles
 const CouponCopyButton = ({
   code,
   copiedLabel = 'Copied!',
   copyAriaTemplate = 'Copy code {code}',
+  theme = 'gold',
   className = 'px-2.5 py-1',
 }) => {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef(null);
+  const palette = PROMO_THEMES[theme] || PROMO_THEMES.gold;
 
   useEffect(() => {
     return () => {
@@ -113,7 +148,7 @@ const CouponCopyButton = ({
       onClick={handleCopy}
       aria-label={copyLabel}
       title={copyLabel}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d49a24]/75 bg-[#1a1204]/60 hover:border-[#f6b82d] hover:bg-[#2a1d06]/75 active:scale-95 transition-all cursor-pointer group focus:outline-none focus:ring-1 focus:ring-[#f6b82d] shrink-0 ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg border active:scale-95 transition-all cursor-pointer group focus:outline-none focus:ring-1 shrink-0 ${palette.copyBtn} ${className}`}
     >
       {copied ? (
         <>
@@ -127,7 +162,7 @@ const CouponCopyButton = ({
           <span className="font-black tracking-wide text-white text-sm whitespace-nowrap">
             {code}
           </span>
-          <Copy size={14} className="text-[#f6b82d] group-hover:text-[#ffd86b] transition-colors shrink-0" />
+          <Copy size={14} className={`transition-colors shrink-0 ${palette.copyIcon}`} />
         </>
       )}
     </button>
@@ -142,32 +177,33 @@ const EXTRA_ICONS = {
 };
 
 // -----------------------------------------------------------------------------
-// BlackFridayHeader — franja BLACK FRIDAY + píldoras de descuento y copiado
+// PromoHeader — franja de campaña (Black Friday / Cyber Week) + copiado
 // -----------------------------------------------------------------------------
-const BlackFridayHeader = ({ bfConfig, items }) => {
-  if (!Array.isArray(items) || items.length === 0) return null;
+const PromoHeader = ({ promoConfig, items }) => {
+  if (!promoConfig || !Array.isArray(items) || items.length === 0) return null;
+  const palette = PROMO_THEMES[promoConfig.theme] || PROMO_THEMES.gold;
 
   return (
     <div className="mt-4 mb-2 flex flex-col items-center gap-4">
-      {/* Título BLACK FRIDAY con líneas doradas laterales */}
+      {/* Título de campaña con líneas decorativas laterales */}
       <div className="flex items-center justify-center gap-3 sm:gap-5 w-full max-w-xl">
         <span
-          className="h-[1.5px] flex-1 max-w-[120px] bg-gradient-to-r from-transparent via-[#d49a24]/60 to-[#f6b82d]"
+          className={`h-[1.5px] flex-1 max-w-[120px] bg-gradient-to-r from-transparent ${palette.lineGradient}`}
           aria-hidden="true"
         />
         <div className="inline-flex items-center gap-2 shrink-0">
           <span className="italic font-black uppercase tracking-tight text-white text-2xl sm:text-3xl md:text-[34px] leading-none">
-            {bfConfig.titlePrefix || 'BLACK'}
+            {promoConfig.titlePrefix || 'BLACK'}
           </span>
           <span
-            className="italic font-black uppercase tracking-tight text-[#f6b82d] text-2xl sm:text-3xl md:text-[34px] leading-none"
-            style={{ textShadow: '0 0 18px rgba(246, 184, 45, 0.35)' }}
+            className={`italic font-black uppercase tracking-tight text-2xl sm:text-3xl md:text-[34px] leading-none ${palette.highlightClass}`}
+            style={{ textShadow: palette.highlightGlow }}
           >
-            {bfConfig.titleHighlight || 'FRIDAY'}
+            {promoConfig.titleHighlight || 'FRIDAY'}
           </span>
         </div>
         <span
-          className="h-[1.5px] flex-1 max-w-[120px] bg-gradient-to-l from-transparent via-[#d49a24]/60 to-[#f6b82d]"
+          className={`h-[1.5px] flex-1 max-w-[120px] bg-gradient-to-l from-transparent ${palette.lineGradient}`}
           aria-hidden="true"
         />
       </div>
@@ -183,11 +219,11 @@ const BlackFridayHeader = ({ bfConfig, items }) => {
             <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
               <div className="inline-flex items-center gap-2">
                 {item.badgeStyle === 'solid' ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#f6b82d] text-[#0b0e14] font-black italic text-sm sm:text-[15px] tracking-tight leading-snug shadow-[0_0_14px_rgba(246,184,45,0.28)]">
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md font-black italic text-sm sm:text-[15px] tracking-tight leading-snug ${palette.solidBadge}`}>
                     {item.badge}
                   </span>
                 ) : (
-                  <span className="font-black italic text-[#f6b82d] text-sm sm:text-base tracking-tight">
+                  <span className={`font-black italic text-sm sm:text-base tracking-tight ${palette.textBadge}`}>
                     {item.badge}
                   </span>
                 )}
@@ -200,11 +236,12 @@ const BlackFridayHeader = ({ bfConfig, items }) => {
                 <>
                   <span className="h-4 w-px bg-white/20 shrink-0" aria-hidden="true" />
                   <div className="inline-flex items-center gap-2">
-                    <span className="text-text-muted text-sm">{bfConfig.codeLabel || 'Code:'}</span>
+                    <span className="text-text-muted text-sm">{promoConfig.codeLabel || 'Code:'}</span>
                     <CouponCopyButton
                       code={item.code}
-                      copiedLabel={bfConfig.copiedLabel}
-                      copyAriaTemplate={bfConfig.copyAriaTemplate}
+                      copiedLabel={promoConfig.copiedLabel}
+                      copyAriaTemplate={promoConfig.copyAriaTemplate}
+                      theme={promoConfig.theme}
                     />
                   </div>
                 </>
@@ -221,7 +258,7 @@ const BlackFridayHeader = ({ bfConfig, items }) => {
 // PricingCard — card individual. No sabe si viene de un array (EN) o del toggle
 // (ES). Solo renderiza el `plan` que le pasan.
 // -----------------------------------------------------------------------------
-const PricingCard = ({ plan, t, bestValueText, currencyCode = 'USD', bfConfig }) => {
+const PricingCard = ({ plan, t, bestValueText, currencyCode = 'USD', promoConfig }) => {
   const highlighted = plan.highlighted === true;
   const borderClasses = highlighted
     ? 'border-2 border-accent-primary shadow-[0_0_30px_theme(colors.accent.primary/10%)]'
@@ -371,8 +408,9 @@ const PricingCard = ({ plan, t, bestValueText, currencyCode = 'USD', bfConfig })
         {plan.promoCode && (
           <CouponCopyButton
             code={plan.promoCode}
-            copiedLabel={bfConfig?.copiedLabel}
-            copyAriaTemplate={bfConfig?.copyAriaTemplate}
+            copiedLabel={promoConfig?.copiedLabel}
+            copyAriaTemplate={promoConfig?.copyAriaTemplate}
+            theme={promoConfig?.theme}
             className="px-3 py-2"
           />
         )}
@@ -405,8 +443,9 @@ const PricingCard = ({ plan, t, bestValueText, currencyCode = 'USD', bfConfig })
             {plan.installments.promoCode && (
               <CouponCopyButton
                 code={plan.installments.promoCode}
-                copiedLabel={bfConfig?.copiedLabel}
-                copyAriaTemplate={bfConfig?.copyAriaTemplate}
+                copiedLabel={promoConfig?.copiedLabel}
+                copyAriaTemplate={promoConfig?.copyAriaTemplate}
+                theme={promoConfig?.theme}
                 className="px-2.5 py-1"
               />
             )}
@@ -440,18 +479,18 @@ export const PricingSection = ({
   const [isLifetime, setIsLifetime] = useState(defaultIsLifetime);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const bfConfig = section.blackFriday;
+  const hasPromoConfig = Boolean(section?.promoCampaigns?.length || section?.blackFriday?.enabled);
 
-  // Chequeo periódico para activar/desactivar la promo Black Friday al cruzar 00:00
+  // Chequeo periódico para activar/desactivar campañas programadas en vivo
   useEffect(() => {
-    if (!bfConfig || bfConfig.enabled !== true) return undefined;
+    if (!hasPromoConfig) return undefined;
     const interval = setInterval(() => {
       setNowMs(Date.now());
     }, 30000);
     return () => clearInterval(interval);
-  }, [bfConfig]);
+  }, [hasPromoConfig]);
 
-  const promoActive = isBlackFridayActive(bfConfig, nowMs);
+  const activePromo = resolveActivePromo(section, nowMs);
   const dataRequirementNote = section.dataRequirementNote;
   const currencyCode = section.currencyCode || 'USD';
 
@@ -462,14 +501,14 @@ export const PricingSection = ({
       ? [plans.lifetime.basic, plans.lifetime.plus]
       : [plans.yearly.basic, plans.yearly.plus];
 
-  const currentPlans = rawPlans.map((plan) => applyPlanPromo(plan, bfConfig, promoActive));
+  const currentPlans = rawPlans.map((plan) => applyPlanPromo(plan, activePromo));
 
-  const activeBannerItems = promoActive
+  const activeBannerItems = activePromo
     ? isArrayLayout
-      ? bfConfig?.banners?.all
+      ? activePromo?.banners?.all
       : isLifetime
-        ? bfConfig?.banners?.lifetime
-        : bfConfig?.banners?.yearly
+        ? activePromo?.banners?.lifetime
+        : activePromo?.banners?.yearly
     : null;
 
   return (
@@ -478,8 +517,8 @@ export const PricingSection = ({
         <h2 className="text-3xl md:text-4xl font-bold text-text-main mb-4">
           {t(titleKey)}
         </h2>
-        {promoActive && (
-          <BlackFridayHeader bfConfig={bfConfig} items={activeBannerItems} />
+        {activePromo && (
+          <PromoHeader promoConfig={activePromo} items={activeBannerItems} />
         )}
         {!isArrayLayout && (
           <ToggleSwitch
@@ -498,7 +537,7 @@ export const PricingSection = ({
             t={t}
             bestValueText={bestValueText}
             currencyCode={currencyCode}
-            bfConfig={bfConfig}
+            promoConfig={activePromo}
           />
         ))}
       </div>

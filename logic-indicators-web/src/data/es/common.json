@@ -78,6 +78,10 @@
         "discount": "-30%",
         "discountSuffix": "OFF",
         "subtitle": "EN PAGOS ÚNICOS Y A CUOTAS",
+        "codeLabel": "Usa el código:",
+        "code": "CYBER30",
+        "copied": "¡Copiado!",
+        "copyAria": "Copiar código de descuento CYBER30",
         "endsIn": "Termina en:",
         "timeLabels": {
           "d": "días",

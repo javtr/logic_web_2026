@@ -65,6 +65,49 @@
     }
   },
 
+  "promoCampaigns": [
+    {
+      "id": "cyber-week",
+      "theme": "amber",
+      "enabled": true,
+      "startDate": "2026-11-30T21:00:00-05:00",
+      "titlePrefix": "CYBER",
+      "titleHighlight": "WEEK",
+      "codeLabel": "Code:",
+      "copiedLabel": "Copied!",
+      "copyAriaTemplate": "Copy code {code}",
+      "banners": {
+        "all": [
+          {
+            "badge": "30% OFF",
+            "badgeStyle": "solid",
+            "label": "on Annual, Lifetime & installments",
+            "code": "CYBER30"
+          }
+        ]
+      },
+      "overrides": {
+        "annual": {
+          "price": 409,
+          "crossedPrice": 584,
+          "savingsText": "Save $175 USD on Cyber Week",
+          "promoCode": "CYBER30"
+        },
+        "lifetime": {
+          "price": 619,
+          "crossedPrice": 884,
+          "savingsText": "Save $265 USD on Cyber Week",
+          "promoCode": "CYBER30",
+          "installments": {
+            "text": "6 payments of $104 USD",
+            "disclaimer": "Final price using code CYBER30",
+            "promoCode": "CYBER30"
+          }
+        }
+      }
+    }
+  ],
+
   "plans": [
     {
       "id": "annual",
