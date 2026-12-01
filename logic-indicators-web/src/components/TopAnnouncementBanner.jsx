@@ -33,14 +33,43 @@ const parseTimestamp = (dateStr) => {
   return Number.isNaN(ms) ? null : ms;
 };
 
-// Calcula el desglose regresivo (D/H/M/S) hasta una fecha ISO-8601 objetivo.
-const calculateRemainingTime = (targetDateStr, nowMs) => {
-  const targetMs = parseTimestamp(targetDateStr);
-  if (targetMs === null) {
-    return { isActive: false, isExpired: false };
+// Calcula el desglose regresivo (D/H/M/S). Soporta fecha fija o ciclo repetitivo (cycleHours).
+const calculateRemainingTime = (targetDateStr, nowMs, { startDateStr = null, cycleHours = null } = {}) => {
+  const finalMs = parseTimestamp(targetDateStr);
+  const startMs = parseTimestamp(startDateStr);
+
+  let diffMs;
+  if (typeof cycleHours === 'number' && cycleHours > 0) {
+    if (finalMs !== null && nowMs >= finalMs) {
+      return {
+        isActive: true,
+        isExpired: true,
+        days: '00',
+        hours: '00',
+        minutes: '00',
+        seconds: '00',
+      };
+    }
+
+    const cycleMs = cycleHours * 60 * 60 * 1000;
+    const anchorMs = startMs ?? nowMs;
+    if (nowMs < anchorMs) {
+      diffMs = cycleMs;
+    } else {
+      const elapsedInCycle = (nowMs - anchorMs) % cycleMs;
+      diffMs = elapsedInCycle === 0 ? cycleMs : cycleMs - elapsedInCycle;
+    }
+
+    if (finalMs !== null && nowMs + diffMs > finalMs) {
+      diffMs = Math.max(0, finalMs - nowMs);
+    }
+  } else {
+    if (finalMs === null) {
+      return { isActive: false, isExpired: false };
+    }
+    diffMs = finalMs - nowMs;
   }
 
-  const diffMs = targetMs - nowMs;
   if (diffMs <= 0) {
     return {
       isActive: true,
@@ -302,8 +331,10 @@ const PreBlackFridayBanner = ({ banner, countdown }) => {
   );
 };
 
-// Diseño Black Friday (negro profundo + dorado, activo desde 22 nov 00:00 hasta 28 nov 23:59:59 UTC-5)
-const BlackFridayGoldBanner = ({ banner, countdown }) => {
+// Contador digital tabular compartido por Black Friday y Cyber Week
+const TabularCountdown = ({ banner, countdown }) => {
+  if (!countdown.isActive || countdown.isExpired) return null;
+
   const fullLabels = {
     d: banner.timeLabels?.d || 'days',
     h: banner.timeLabels?.h || 'hours',
@@ -326,75 +357,149 @@ const BlackFridayGoldBanner = ({ banner, countdown }) => {
   ];
 
   return (
+    <div
+      aria-label={`${banner.endsIn || 'Ends in:'} ${countdown.days} ${fullLabels.d}, ${countdown.hours} ${fullLabels.h}, ${countdown.minutes} ${fullLabels.m}, ${countdown.seconds} ${fullLabels.s}`}
+      className="flex flex-col items-center shrink-0"
+    >
+      {/* Etiqueta superior con punto rojo pulsante */}
+      <div className="inline-flex items-center gap-1.5 mb-0.5">
+        <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ef2323] opacity-75" />
+          <span
+            className="relative inline-flex rounded-full h-2 w-2 bg-[#ef2323]"
+            style={{ boxShadow: '0 0 8px rgba(239, 35, 35, 0.9)' }}
+          />
+        </span>
+        <span className="text-white/95 font-semibold text-[10px] sm:text-xs leading-none">
+          {banner.endsIn || 'Ends in:'}
+        </span>
+      </div>
+
+      {/* Dígitos tabulares con etiqueta debajo de cada columna */}
+      <div className="inline-flex items-start gap-1 sm:gap-1.5 tabular-nums">
+        {timeSegments.map((seg, idx) => (
+          <Fragment key={seg.key}>
+            {idx > 0 && (
+              <span
+                className="font-mono font-bold text-white/90 text-sm sm:text-base xl:text-lg leading-none pt-[1px]"
+                aria-hidden="true"
+              >
+                :
+              </span>
+            )}
+            <div className="flex flex-col items-center min-w-[22px] sm:min-w-[28px]">
+              <span className="font-mono font-extrabold text-white text-sm sm:text-base xl:text-[19px] leading-none tracking-tight">
+                {seg.value}
+              </span>
+              <span className="sm:hidden text-[8.5px] text-white/75 font-medium leading-none mt-0.5">
+                {seg.compact}
+              </span>
+              <span className="hidden sm:inline text-[9.5px] text-white/75 font-medium leading-none mt-0.5">
+                {seg.full}
+              </span>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// Capa de iluminación compartida: aura inferior + barra de horizonte continua + destello rápido
+const DarkHorizonEffects = ({ palette }) => (
+  <>
+    <style>{`
+      @keyframes darkBannerSweep {
+        0% { transform: translate3d(-160%, 0, 0); }
+        16%, 100% { transform: translate3d(440%, 0, 0); }
+      }
+      @keyframes darkBannerHorizonDrift {
+        0%, 100% { transform: translate3d(-44px, 0, 0); }
+        50% { transform: translate3d(44px, 0, 0); }
+      }
+      .dark-banner-sweep {
+        animation: darkBannerSweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        will-change: transform;
+      }
+      .dark-banner-horizon-drift {
+        animation: darkBannerHorizonDrift 8.5s ease-in-out infinite;
+        will-change: transform;
+      }
+    `}</style>
+
+    {/* Iluminación en esquinas inferiores si la paleta la define (Cyber Week) */}
+    {palette.cornerGlow && (
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: palette.cornerGlow }}
+        aria-hidden="true"
+      />
+    )}
+
+    {/* Luz inferior de lado a lado con desplazamiento lento */}
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div className="absolute inset-y-0 -inset-x-20 dark-banner-horizon-drift">
+        <div
+          className="absolute inset-0"
+          style={{ background: palette.radialAura }}
+        />
+        <div
+          className="absolute bottom-0 inset-x-0 h-2 blur-[5px]"
+          style={{ background: palette.bloomGradient }}
+        />
+        <div
+          className="absolute bottom-0 inset-x-0 h-[1.5px]"
+          style={{ background: palette.lineGradient }}
+        />
+      </div>
+    </div>
+
+    {/* Destello rápido izquierda-derecha */}
+    <div
+      className="pointer-events-none absolute inset-y-0 left-0 -skew-x-12 z-0 dark-banner-sweep"
+      style={{ width: '34%', background: palette.sweepGradient }}
+      aria-hidden="true"
+    />
+  </>
+);
+
+const BLACK_FRIDAY_PALETTE = {
+  radialAura:
+    'radial-gradient(ellipse 36% 95% at 50% 100%, rgba(245, 185, 50, 0.24) 0%, rgba(168, 108, 14, 0.09) 46%, rgba(5, 5, 5, 0) 78%)',
+  bloomGradient:
+    'linear-gradient(90deg, transparent 15%, rgba(245, 185, 50, 0.35) 36%, rgba(255, 226, 138, 0.9) 50%, rgba(245, 185, 50, 0.35) 64%, transparent 85%)',
+  lineGradient:
+    'linear-gradient(90deg, rgba(212, 154, 36, 0.14) 0%, rgba(245, 185, 50, 0.45) 32%, #ffe699 50%, rgba(245, 185, 50, 0.45) 68%, rgba(212, 154, 36, 0.14) 100%)',
+  sweepGradient:
+    'linear-gradient(90deg, transparent 0%, rgba(246, 184, 45, 0.08) 24%, rgba(255, 231, 158, 0.28) 50%, rgba(246, 184, 45, 0.08) 76%, transparent 100%)',
+};
+
+const CYBER_WEEK_PALETTE = {
+  cornerGlow:
+    'radial-gradient(circle at 0% 100%, rgba(255, 106, 0, 0.2) 0%, transparent 28%), radial-gradient(circle at 100% 100%, rgba(255, 106, 0, 0.2) 0%, transparent 28%)',
+  radialAura:
+    'radial-gradient(ellipse 40% 95% at 50% 100%, rgba(255, 145, 0, 0.26) 0%, rgba(217, 92, 0, 0.1) 48%, rgba(5, 3, 2, 0) 80%)',
+  bloomGradient:
+    'linear-gradient(90deg, transparent 12%, rgba(255, 128, 0, 0.42) 34%, rgba(255, 209, 102, 0.92) 50%, rgba(255, 128, 0, 0.42) 66%, transparent 88%)',
+  lineGradient:
+    'linear-gradient(90deg, rgba(255, 122, 0, 0.16) 0%, rgba(255, 148, 0, 0.55) 30%, #ffd88a 50%, rgba(255, 148, 0, 0.55) 70%, rgba(255, 122, 0, 0.16) 100%)',
+  sweepGradient:
+    'linear-gradient(90deg, transparent 0%, rgba(255, 148, 0, 0.08) 24%, rgba(255, 214, 130, 0.26) 50%, rgba(255, 148, 0, 0.08) 76%, transparent 100%)',
+};
+
+// Diseño Black Friday (negro profundo + dorado, activo del 22 nov al 28 nov 23:59:59 UTC-5)
+const BlackFridayGoldBanner = ({ banner, countdown }) => {
+  return (
     <aside
       aria-label="Announcement"
       className="w-full relative border-b border-[#d49a24]/30 text-white shadow-lg select-none overflow-hidden bg-[#050505]"
     >
-      <style>{`
-        @keyframes bfFastSweep {
-          0% { transform: translate3d(-160%, 0, 0); }
-          16%, 100% { transform: translate3d(440%, 0, 0); }
-        }
-        @keyframes bfHorizonDrift {
-          0%, 100% { transform: translate3d(-44px, 0, 0); }
-          50% { transform: translate3d(44px, 0, 0); }
-        }
-        .bf-gold-sweep {
-          animation: bfFastSweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-          will-change: transform;
-        }
-        .bf-horizon-drift {
-          animation: bfHorizonDrift 8.5s ease-in-out infinite;
-          will-change: transform;
-        }
-      `}</style>
-
-      {/* Luz dorada inferior de lado a lado (aura + destello difuso + barra horizontal sin cortes) */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute inset-y-0 -inset-x-20 bf-horizon-drift">
-          {/* Aura radial centrada amplia */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 36% 95% at 50% 100%, rgba(245, 185, 50, 0.24) 0%, rgba(168, 108, 14, 0.09) 46%, rgba(5, 5, 5, 0) 78%)',
-            }}
-          />
-          {/* Halo difuso en la base (sin box-shadow rectangular para evitar bordes cortados) */}
-          <div
-            className="absolute bottom-0 inset-x-0 h-2 blur-[5px]"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 15%, rgba(245, 185, 50, 0.35) 36%, rgba(255, 226, 138, 0.9) 50%, rgba(245, 185, 50, 0.35) 64%, transparent 85%)',
-            }}
-          />
-          {/* Barra horizontal dorada continua de extremo a extremo */}
-          <div
-            className="absolute bottom-0 inset-x-0 h-[1.5px]"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(212, 154, 36, 0.14) 0%, rgba(245, 185, 50, 0.45) 32%, #ffe699 50%, rgba(245, 185, 50, 0.45) 68%, rgba(212, 154, 36, 0.14) 100%)',
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Destello dorado rápido de izquierda a derecha */}
-      <div
-        className="pointer-events-none absolute inset-y-0 left-0 -skew-x-12 z-0 bf-gold-sweep"
-        style={{
-          width: '34%',
-          background:
-            'linear-gradient(90deg, transparent 0%, rgba(246, 184, 45, 0.08) 24%, rgba(255, 231, 158, 0.28) 50%, rgba(246, 184, 45, 0.08) 76%, transparent 100%)',
-        }}
-        aria-hidden="true"
-      />
+      <DarkHorizonEffects palette={BLACK_FRIDAY_PALETTE} />
 
       <div className="container mx-auto px-3 sm:px-6 py-2 sm:py-2.5 relative z-10 font-sans">
         <div className="flex flex-wrap xl:flex-nowrap items-center justify-center gap-x-4 xl:gap-x-7 gap-y-1.5">
           {/* Grupo 1: Oferta (-40%) + Título central (BLACK FRIDAY) */}
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-3 sm:gap-x-5 xl:gap-x-7 gap-y-1">
-            {/* Bloque Oferta */}
             <Link
               to={banner.link || '/pricing'}
               className="inline-flex items-center gap-1.5 sm:gap-2.5 hover:opacity-95 transition-opacity order-2 sm:order-1"
@@ -420,13 +525,11 @@ const BlackFridayGoldBanner = ({ banner, countdown }) => {
               )}
             </Link>
 
-            {/* Divisor vertical dorado */}
             <span
               className="hidden sm:inline-block h-8 w-px bg-gradient-to-b from-transparent via-[#d49a24]/75 to-transparent shrink-0 sm:order-2"
               aria-hidden="true"
             />
 
-            {/* Bloque Título BLACK FRIDAY */}
             <Link
               to={banner.link || '/pricing'}
               className="inline-flex items-center gap-1.5 sm:gap-2 hover:opacity-95 transition-opacity order-1 sm:order-3 shrink-0"
@@ -443,7 +546,6 @@ const BlackFridayGoldBanner = ({ banner, countdown }) => {
             </Link>
           </div>
 
-          {/* Divisor vertical dorado entre Título y Contador */}
           <span
             className="hidden xl:inline-block h-8 w-px bg-gradient-to-b from-transparent via-[#d49a24]/75 to-transparent shrink-0"
             aria-hidden="true"
@@ -451,55 +553,8 @@ const BlackFridayGoldBanner = ({ banner, countdown }) => {
 
           {/* Grupo 2: Contador regresivo + Píldora de fecha */}
           <div className="flex items-center justify-center gap-2.5 sm:gap-4 shrink-0">
-            {countdown.isActive && !countdown.isExpired && (
-              <div
-                aria-label={`${banner.endsIn || 'Ends in:'} ${countdown.days} ${fullLabels.d}, ${countdown.hours} ${fullLabels.h}, ${countdown.minutes} ${fullLabels.m}, ${countdown.seconds} ${fullLabels.s}`}
-                className="flex flex-col items-center"
-              >
-                {/* Etiqueta superior con punto rojo pulsante */}
-                <div className="inline-flex items-center gap-1.5 mb-0.5">
-                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ef2323] opacity-75" />
-                    <span
-                      className="relative inline-flex rounded-full h-2 w-2 bg-[#ef2323]"
-                      style={{ boxShadow: '0 0 8px rgba(239, 35, 35, 0.9)' }}
-                    />
-                  </span>
-                  <span className="text-white/95 font-medium text-[10px] sm:text-xs leading-none">
-                    {banner.endsIn || 'Ends in:'}
-                  </span>
-                </div>
+            <TabularCountdown banner={banner} countdown={countdown} />
 
-                {/* Dígitos tabulares con etiqueta debajo de cada columna */}
-                <div className="inline-flex items-start gap-1 sm:gap-1.5 tabular-nums">
-                  {timeSegments.map((seg, idx) => (
-                    <Fragment key={seg.key}>
-                      {idx > 0 && (
-                        <span
-                          className="font-mono font-bold text-white/90 text-sm sm:text-base xl:text-lg leading-none pt-[1px]"
-                          aria-hidden="true"
-                        >
-                          :
-                        </span>
-                      )}
-                      <div className="flex flex-col items-center min-w-[22px] sm:min-w-[28px]">
-                        <span className="font-mono font-extrabold text-white text-sm sm:text-base xl:text-[19px] leading-none tracking-tight">
-                          {seg.value}
-                        </span>
-                        <span className="sm:hidden text-[8.5px] text-white/75 font-medium leading-none mt-0.5">
-                          {seg.compact}
-                        </span>
-                        <span className="hidden sm:inline text-[9.5px] text-white/75 font-medium leading-none mt-0.5">
-                          {seg.full}
-                        </span>
-                      </div>
-                    </Fragment>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Píldora de fecha límite */}
             {(banner.endDateLabel || banner.endDateLabelCompact) && (
               <Link
                 to={banner.link || '/pricing'}
@@ -517,6 +572,94 @@ const BlackFridayGoldBanner = ({ banner, countdown }) => {
               </Link>
             )}
           </div>
+        </div>
+      </div>
+    </aside>
+  );
+};
+
+// Diseño Cyber Week (negro + naranja/ámbar cálido, ciclo automático cada 48 horas)
+const CyberWeekBanner = ({ banner, countdown }) => {
+  return (
+    <aside
+      aria-label="Announcement"
+      className="w-full relative border-b border-[#ff9a00]/30 text-white shadow-lg select-none overflow-hidden bg-[#050302]"
+    >
+      <DarkHorizonEffects palette={CYBER_WEEK_PALETTE} />
+
+      <div className="container mx-auto px-3 sm:px-6 py-2 sm:py-2.5 relative z-10 font-sans">
+        <div className="flex flex-wrap lg:flex-nowrap items-center justify-center gap-x-4 xl:gap-x-7 gap-y-1.5">
+          {/* Grupo 1: Título CYBER WEEK + Descuento -30% OFF en píldora inclinada */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-3 sm:gap-x-5 xl:gap-x-6 gap-y-1">
+            {/* Título CYBER WEEK con línea luminosa ámbar debajo */}
+            <Link
+              to={banner.link || '/pricing'}
+              className="inline-flex flex-col items-center hover:opacity-95 transition-opacity shrink-0"
+            >
+              <span className="inline-flex items-center gap-1.5 sm:gap-2">
+                <span className="italic font-black uppercase tracking-tight text-white text-base sm:text-2xl xl:text-[28px] leading-none">
+                  {banner.titlePrefix || 'CYBER'}
+                </span>
+                <span
+                  className="italic font-black uppercase tracking-tight text-[#ff9a00] text-base sm:text-2xl xl:text-[28px] leading-none"
+                  style={{ textShadow: '0 0 16px rgba(255, 154, 0, 0.45)' }}
+                >
+                  {banner.titleHighlight || 'WEEK'}
+                </span>
+              </span>
+              <span
+                className="w-full h-[1.5px] mt-1"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, #ff8c00 28%, #ffe099 50%, #ff8c00 72%, transparent 100%)',
+                }}
+                aria-hidden="true"
+              />
+            </Link>
+
+            {/* Divisor vertical cálido */}
+            <span
+              className="hidden sm:inline-block h-9 w-px bg-gradient-to-b from-transparent via-[#ff9a00]/75 to-transparent shrink-0"
+              aria-hidden="true"
+            />
+
+            {/* Bloque -30% OFF + recuadro inclinado EN PAGOS ÚNICOS Y A CUOTAS */}
+            <Link
+              to={banner.link || '/pricing'}
+              className="inline-flex flex-col items-center hover:opacity-95 transition-opacity shrink-0"
+            >
+              <span className="inline-flex items-baseline gap-1 leading-none">
+                <span
+                  className="italic font-black text-[#ff9a00] text-lg sm:text-[24px] xl:text-[28px] tracking-tight"
+                  style={{ textShadow: '0 0 14px rgba(255, 154, 0, 0.45)' }}
+                >
+                  {banner.discount || '-30%'}
+                </span>
+                <span className="italic font-black uppercase text-white text-base sm:text-[20px] xl:text-[23px] tracking-tight">
+                  {banner.discountSuffix || 'OFF'}
+                </span>
+              </span>
+
+              {banner.subtitle && (
+                <span
+                  className="mt-1 inline-block -skew-x-12 border border-[#ff9a00]/90 bg-[#ff9a00]/10 px-2 sm:px-3 py-[2px]"
+                  style={{ boxShadow: '0 0 10px rgba(255, 145, 0, 0.25)' }}
+                >
+                  <span className="block italic font-extrabold uppercase tracking-wider text-white text-[8.5px] sm:text-[10px] xl:text-[11px] leading-none whitespace-nowrap">
+                    {banner.subtitle}
+                  </span>
+                </span>
+              )}
+            </Link>
+          </div>
+
+          <span
+            className="hidden lg:inline-block h-9 w-px bg-gradient-to-b from-transparent via-[#ff9a00]/75 to-transparent shrink-0"
+            aria-hidden="true"
+          />
+
+          {/* Grupo 2: Contador regresivo cíclico cada 48h */}
+          <TabularCountdown banner={banner} countdown={countdown} />
         </div>
       </div>
     </aside>
@@ -544,7 +687,14 @@ export const TopAnnouncementBanner = () => {
 
   const deadline = activeBanner.finalDate || activeBanner.targetDate;
   const countdownTarget = activeBanner.countdownEndDate || deadline;
-  const countdown = calculateRemainingTime(countdownTarget, nowMs);
+  const countdown = calculateRemainingTime(countdownTarget, nowMs, {
+    startDateStr: activeBanner.startDate,
+    cycleHours: activeBanner.cycleHours,
+  });
+
+  if (activeBanner.theme === 'cyber-week-amber') {
+    return <CyberWeekBanner banner={activeBanner} countdown={countdown} />;
+  }
 
   if (activeBanner.theme === 'black-friday-gold') {
     return <BlackFridayGoldBanner banner={activeBanner} countdown={countdown} />;

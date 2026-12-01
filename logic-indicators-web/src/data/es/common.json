@@ -66,6 +66,32 @@
         "endDateLabel": "28 de noviembre",
         "endDateLabelCompact": "28 nov",
         "link": "/pricing"
+      },
+      {
+        "id": "cyber-week",
+        "theme": "cyber-week-amber",
+        "enabled": true,
+        "startDate": "2026-11-30T21:00:00-05:00",
+        "cycleHours": 48,
+        "titlePrefix": "CYBER",
+        "titleHighlight": "WEEK",
+        "discount": "-30%",
+        "discountSuffix": "OFF",
+        "subtitle": "EN PAGOS ÚNICOS Y A CUOTAS",
+        "endsIn": "Termina en:",
+        "timeLabels": {
+          "d": "días",
+          "h": "hrs",
+          "m": "min",
+          "s": "seg"
+        },
+        "timeLabelsCompact": {
+          "d": "días",
+          "h": "hrs",
+          "m": "min",
+          "s": "seg"
+        },
+        "link": "/pricing"
       }
     ]
   },
