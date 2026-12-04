@@ -98,11 +98,55 @@ Notas por campo:
 
 ---
 
-## 4. Checklist Antes de Publicar un Blog
+## 4. Estrategia SEO de Alto Impacto (Sin Dañar el Contenido)
+
+> **Principio rector:** El artículo se escribe **100 % para el trader humano** (respetando el tono y flujo de la Sección 1). Prohibido repetir palabras clave de forma artificial (*keyword stuffing*), inflar párrafos con texto de relleno o meter secciones forzadas "para Google". Todo el empuje SEO se concentra en la **elección inteligente del tema**, el **empaquetado de clics (CTR)** y las **herramientas técnicas invisibles**.
+
+### 4.1 Selección Inteligente de Tema (*Search Intent* del Nicho)
+Antes de redactar, elige temas que respondan dudas reales con intención de búsqueda en nuestro triple nicho (**Futuros + NinjaTrader 8 + Order Flow**):
+- **Consultas de problema / dolor:** ej. por qué fallan los rompimientos, lag en indicadores de profundidad, cómo detectar liquidez falsa (*spoofing*).
+- **Consultas comparativas / alternativas:** ej. alternativas nativas a herramientas costosas dentro de NinjaTrader 8, DOM vs. Heatmap vs. Footprint.
+- **Consultas educativas de mecánica:** ej. lectura de Delta, Value Area, POC, subastas fallidas en ES / NQ.
+- **Arquitectura *Topic Cluster*:** Cada artículo apunta de forma natural hacia una ficha de producto (`/indicators/...`), su documentación (`/docs/indicators/...`) y a 1–2 artículos complementarios del blog, construyendo autoridad temática sin forzar la redacción.
+
+### 4.2 Palancas SEO de Alto CTR (Solo en Metadatos, Cero Ruido en el Texto)
+Google y redes deciden si muestran tu enlace y si el usuario hace clic según elementos que **no alteran el cuerpo del artículo**:
+- **URL / `slug` limpio en inglés:** Corto, descriptivo y sin palabras vacías (`order-flow-absorption-ninjatrader-8`, nunca `como-hacer-para-ver-paso-a-paso`).
+- **Título (`title`) pensado para el clic (`50–62` caracteres ideal):** Combina claridad técnica con gancho real de búsqueda (mencionando `NinjaTrader 8`, `Order Flow`, `Footprint` o el problema exacto cuando aplique), manteniendo un `H1` elegante.
+- **Meta `description` persuasiva (`145–158` caracteres):** Es el "anuncio gratuito" bajo el título en Google. Resume el beneficio técnico específico del análisis para maximizar el CTR.
+- **Portada (`coverImage`) optimizada para Open Graph / Discover:** Formato `16:9` (ej. `1200×630` o `1280×720`) nítida y con alto contraste en `/blog/...`; mejora los clics en X, Discord, WhatsApp y Google Discover.
+
+### 4.3 Herramientas Técnicas SEO (100 % Invisibles para el Lector)
+Estas palancas potencian el posicionamiento sin tocar ni una sola línea de prosa:
+1. **Sitemap XML bilingüe (`public/sitemap.xml`):**
+   - Toda nueva URL `/blog/<slug>` y la portada `/blog` deben quedar registradas en `sitemap.xml` con `<xhtml:link rel="alternate" hreflang="en" ...>`, `?lang=es` y `x-default`, más `lastmod` actualizado.
+   - *(Mejora técnica recomendada en el repo: automatizar la actualización de `sitemap.xml` en build time desde `src/content/blog/**/*.md` para no olvidar ningún artículo).*
+2. **Datos Estructurados Schema.org (`ArticleJsonLd.jsx` + `BreadcrumbJsonLd.jsx`):**
+   - Los buscadores e IAs leen el JSON-LD (`BlogPosting`) en el `<head>` para entender el tema y autoría sin verlo en pantalla.
+   - Enriquecer `ArticleJsonLd.jsx` con `inLanguage`, `keywords` (desde `frontmatter.tags`), `articleSection` (desde `category`), `wordCount` y entidades `about` (*Futures Trading*, *Order Flow*, *NinjaTrader 8*), asegurando un `publisher.logo` en formato PNG/JPG válido dentro de `public/` (no SVG).
+3. **Meta etiquetas `<head>` (`SEO.jsx`):**
+   - `canonical` y `hreflang` bilingüe automáticos (`en` base vs `?lang=es`).
+   - En artículos, añadir soporte para `article:published_time`, `og:image:alt` y un `seoTitle` opcional en frontmatter por si alguna vez conviene diferenciar el `<title>` de Google del `H1` editorial.
+4. **Google Imágenes (Nombres de archivo y `alt`):**
+   - Guarda las capturas en `public/blog/` con nombres descriptivos con guiones (ej. `footprint-imbalance-nq-ninjatrader-8.png`, no `captura1.png`) y escribe atributos `alt` técnicos y precisos (`![Desbalance en Footprint sobre futuros NQ en NinjaTrader 8](/blog/...)`).
+5. **Pre-renderizado HTML estático (SPA → HTML rastreable):**
+   - Al ser una SPA React (`vite build` en Render), Google ejecuta JS pero otros rastreadores rápidos (Bing, ChatGPT Search, Perplexity, previews sociales) leen primero el HTML inicial. Pre-renderizar las rutas `/blog` y `/blog/<slug>` en build (o mediante edge prerendering) acelera la indexación sin cambiar el contenido.
+
+### 4.4 Herramientas Externas Gratuitas (Fuera del Código)
+- **Google Search Console:** Enviar el `sitemap.xml`, solicitar indexación inmediata al publicar un post y detectar qué búsquedas reales ya generan impresiones pero bajo CTR (para afinar solo `title`/`description`).
+- **Google Rich Results Test & Schema Validator:** Verificar que `BlogPosting` y `BreadcrumbList` validen sin advertencias.
+- **Bing Webmaster Tools:** Indexación directa en Bing, DuckDuckGo y motores de búsqueda conversacionales.
+- **Ahrefs Webmaster Tools / Google Trends:** Detectar oportunidades *long-tail* de futuros y NinjaTrader 8 con baja competencia antes de planear nuevos artículos.
+
+---
+
+## 5. Checklist Antes de Publicar un Blog
 
 - [ ] Se respetó el tono institucional/mentoría (estilo Axia Futures) sin relleno ni promesas financieras prohibidas.
 - [ ] Estructura completa: Hook + Propósito → Contexto Macro → Mecánica/Confluencia → Matiz/Gestión de Riesgo → Pistas Clave.
 - [ ] Existen las dos versiones (`es/` y `en/`) con `slug` canónico idéntico y frontmatter de una línea por clave.
+- [ ] Frontmatter SEO optimizado (`title`, `description` ~145–158 caracteres, `tags` precisos y `slug` corto en inglés) sin forzar repeticiones en el texto.
 - [ ] No contiene `#` (`H1`) en el cuerpo y usa `##`/`###` claros para el índice (`BlogTOC`).
-- [ ] Todas las imágenes referenciadas (`/blog/...`) existen en `logic-indicators-web/public/blog/`.
+- [ ] Todas las imágenes referenciadas (`/blog/...`) existen en `logic-indicators-web/public/blog/`, tienen nombre descriptivo y `alt` claro.
+- [ ] URL `/blog/<slug>` incluida en `public/sitemap.xml` (con `hreflang` EN/ES) y validada tras compilar.
 - [ ] Compilación verificada con `npm run build` dentro de `logic-indicators-web`.
