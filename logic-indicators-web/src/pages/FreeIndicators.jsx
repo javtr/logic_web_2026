@@ -16,16 +16,16 @@ const MotionArticle = motion.article;
 export const FreeIndicators = () => {
   const { t, language } = useLanguage();
   const indicators = t('freeIndicators.indicators') || [];
-  const activeIndicator = indicators.find((item) => item.id === selectedId) || indicators[0];
-  const freeGuidePost =
-    (activeIndicator?.fullVersionSlug &&
-      getPostsReferencingPath(`/indicators/${activeIndicator.fullVersionSlug}`, language, 1)[0]) ||
-    getPostsReferencingPath('/resources/free-indicators', language, 1)[0];
   const downloadCta = t('freeIndicators.downloadCta') || 'Descargar ahora';
   const viewFullCta = t('freeIndicators.viewFullCta') || 'Ver versión completa';
 
   // Control del indicador activo (por defecto el primero)
   const [selectedId, setSelectedId] = useState(() => indicators[0]?.id || 'profile-free');
+  const activeIndicator = indicators.find((item) => item.id === selectedId) || indicators[0];
+  const freeGuidePost =
+    (activeIndicator?.fullVersionSlug &&
+      getPostsReferencingPath(`/indicators/${activeIndicator.fullVersionSlug}`, language, 1)[0]) ||
+    getPostsReferencingPath('/resources/free-indicators', language, 1)[0];
 
   const contentImages = (activeIndicator?.contentImages || [])
     .map(resolveImage)
