@@ -8,7 +8,7 @@ author: "Equipo Logic Indicators"
 category: "Order Flow"
 tags: ["Order Flow", "Footprint", "Big Trades", "Teoría de Subasta", "Absorción"]
 readTime: 8
-featured: false
+featured: true
 coverImage: "/blog/absorcion-institucional-order-flow.jpg"
 ---
 

@@ -16,9 +16,11 @@ const RAW_POSTS = import.meta.glob('/src/content/blog/**/*.md', {
   eager: true,
 });
 
-// Índice en memoria
-const POSTS_BY_KEY = {};
-const POSTS_BY_LANG = { es: [], en: [] };
+// Índices separados para artículos publicados (/blog) y borradores (/blog-preview)
+const STORE = {
+  published: { byKey: {}, byLang: { es: [], en: [] } },
+  draft: { byKey: {}, byLang: { es: [], en: [] } },
+};
 
 for (const [path, raw] of Object.entries(RAW_POSTS)) {
   // path: '/src/content/blog/es/como-detectar-absorciones.md'
@@ -44,6 +46,7 @@ for (const [path, raw] of Object.entries(RAW_POSTS)) {
       ...data,
       slug,
       readTime,
+      draft: data.draft === true,
       date: data.date || '2026-01-01',
       tags: Array.isArray(data.tags) ? data.tags : [],
     },
@@ -51,44 +54,60 @@ for (const [path, raw] of Object.entries(RAW_POSTS)) {
     headings,
   };
 
-  const key = `${language}:${slug}`;
-  POSTS_BY_KEY[key] = post;
+  const bucket = post.frontmatter.draft ? STORE.draft : STORE.published;
+
+  bucket.byKey[`${language}:${slug}`] = post;
 
   // Si define un alias o slug alternativo (ej. traducción en inglés o español)
   if (data.alternateSlug) {
-    POSTS_BY_KEY[`${language}:${data.alternateSlug}`] = post;
+    bucket.byKey[`${language}:${data.alternateSlug}`] = post;
   }
 
-  if (!POSTS_BY_LANG[language]) {
-    POSTS_BY_LANG[language] = [];
+  if (!bucket.byLang[language]) {
+    bucket.byLang[language] = [];
   }
-  POSTS_BY_LANG[language].push(post);
+  bucket.byLang[language].push(post);
 }
 
-// Ordenar por fecha descendente
-Object.keys(POSTS_BY_LANG).forEach((lang) => {
-  POSTS_BY_LANG[lang].sort((a, b) => {
-    return new Date(b.frontmatter.date) - new Date(a.frontmatter.date);
+// Ordenar por fecha descendente en ambos índices
+Object.values(STORE).forEach((bucket) => {
+  Object.keys(bucket.byLang).forEach((lang) => {
+    bucket.byLang[lang].sort(
+      (a, b) => new Date(b.frontmatter.date) - new Date(a.frontmatter.date)
+    );
   });
 });
 
 /**
- * Obtiene todos los posts de un idioma ordenados por fecha
+ * Obtiene todos los posts publicados de un idioma ordenados por fecha
  */
 export function getAllPosts(language = 'es') {
-  return POSTS_BY_LANG[language] || [];
+  return STORE.published.byLang[language] || [];
 }
 
 /**
- * Obtiene un post específico por slug e idioma
+ * Obtiene un post publicado específico por slug e idioma
  */
 export function getPostBySlug(slug, language = 'es') {
-  const key = `${language}:${slug}`;
-  return POSTS_BY_KEY[key] || null;
+  return STORE.published.byKey[`${language}:${slug}`] || null;
 }
 
 /**
- * Obtiene el post destacado (featured) o el más reciente
+ * Obtiene únicamente los borradores en revisión (/blog-preview) por idioma
+ */
+export function getDraftPosts(language = 'es') {
+  return STORE.draft.byLang[language] || [];
+}
+
+/**
+ * Obtiene un borrador específico por slug e idioma para la ruta de pruebas
+ */
+export function getDraftPostBySlug(slug, language = 'es') {
+  return STORE.draft.byKey[`${language}:${slug}`] || null;
+}
+
+/**
+ * Obtiene el post destacado (featured) o el más reciente publicado
  */
 export function getFeaturedPost(language = 'es') {
   const posts = getAllPosts(language);
@@ -99,8 +118,8 @@ export function getFeaturedPost(language = 'es') {
 /**
  * Obtiene todas las categorías únicas disponibles en el idioma
  */
-export function getCategories(language = 'es') {
-  const posts = getAllPosts(language);
+export function getCategories(language = 'es', { draftOnly = false } = {}) {
+  const posts = draftOnly ? getDraftPosts(language) : getAllPosts(language);
   const categoriesSet = new Set();
   posts.forEach((p) => {
     if (p.frontmatter.category) {

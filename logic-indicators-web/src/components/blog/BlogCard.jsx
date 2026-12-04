@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../context/languageContext';
 
-export const BlogCard = ({ post }) => {
+export const BlogCard = ({ post, basePath = '/blog' }) => {
   const { language } = useLanguage();
   const { slug, frontmatter } = post;
   const { title, description, date, category, readTime, coverImage, tags } = frontmatter;
@@ -25,7 +25,7 @@ export const BlogCard = ({ post }) => {
   return (
     <article className="group flex flex-col bg-dark-800/70 hover:bg-dark-800 border border-white/10 hover:border-accent-primary/40 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-accent-primary/5">
       {/* Imagen de Portada */}
-      <Link to={`/blog/${slug}`} className="relative aspect-[16/9] overflow-hidden bg-dark-950 block">
+      <Link to={`${basePath}/${slug}`} className="relative aspect-[16/9] overflow-hidden bg-dark-950 block">
         {coverImage ? (
           <img
             src={coverImage}
@@ -66,7 +66,7 @@ export const BlogCard = ({ post }) => {
 
         {/* Título */}
         <h3 className="text-lg md:text-xl font-bold text-white group-hover:text-accent-primary transition-colors duration-200 line-clamp-2 mb-2.5">
-          <Link to={`/blog/${slug}`}>{title}</Link>
+          <Link to={`${basePath}/${slug}`}>{title}</Link>
         </h3>
 
         {/* Descripción / Extracto */}
@@ -91,7 +91,7 @@ export const BlogCard = ({ post }) => {
         {/* Footer Card con enlace */}
         <div className="pt-4 border-t border-white/5 flex items-center justify-between mt-auto">
           <Link
-            to={`/blog/${slug}`}
+            to={`${basePath}/${slug}`}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-primary group-hover:gap-2.5 transition-all duration-200"
           >
             <span>{language === 'es' ? 'Leer artículo' : 'Read article'}</span>

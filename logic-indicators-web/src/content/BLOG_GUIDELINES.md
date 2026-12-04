@@ -82,12 +82,14 @@ author: "Equipo Logic Indicators"
 category: "Order Flow"
 tags: ["Order Flow", "Footprint", "Volume Profile", "NinjaTrader 8"]
 readTime: 8
+draft: true
 featured: false
 coverImage: "/blog/nombre-de-imagen.jpg"
 ---
 ```
 
 Notas por campo:
+- **`draft` (workflow de revisión en `/blog-preview`):** Todo artículo nuevo nace con `draft: true`. Mientras tenga `draft: true`, **NO** se muestra en `/blog`, **NO** entra en `sitemap.xml` ni se pre-renderiza en `dist/blog/`, y **únicamente** aparece en la ruta privada no indexada `/blog-preview` y `/blog-preview/<slug>` (`noindex, nofollow`). Cuando el equipo apruebe el artículo, cambia `draft: true` a `draft: false` (o elimina la línea) para publicarlo oficialmente en `/blog`.
 - **`seoTitle` (opcional):** Permite optimizar el `<title>` de Google y JSON-LD (`50–60` caracteres) sin modificar el `H1` (`title`) que lee el usuario dentro del artículo.
 - **`slug`:** Debe coincidir en `es/` y `en/` para que el cambio de idioma en el navegador mantenga al usuario en el mismo artículo. `alternateSlug` es opcional en el archivo `.md` en español si quieres redirigir una URL en español hacia el `slug` canónico.
 - **`updatedAt` (opcional):** Si actualizas un artículo más adelante, indícalo aquí para refrescar `dateModified` en Schema.org y `lastmod` en `sitemap.xml`.
@@ -152,5 +154,5 @@ Estas palancas potencian el posicionamiento sin tocar ni una sola línea de pros
 - [ ] Frontmatter SEO optimizado (`title`, `description` ~145–158 caracteres, `tags` precisos y `slug` corto en inglés) sin forzar repeticiones en el texto.
 - [ ] No contiene `#` (`H1`) en el cuerpo y usa `##`/`###` claros para el índice (`BlogTOC`).
 - [ ] Todas las imágenes referenciadas (`/blog/...`) existen en `logic-indicators-web/public/blog/`, tienen nombre descriptivo y `alt` claro.
-- [ ] URL `/blog/<slug>` incluida en `public/sitemap.xml` (con `hreflang` EN/ES) y validada tras compilar.
-- [ ] Compilación verificada con `npm run build` dentro de `logic-indicators-web`.
+- [ ] Para revisión previa, incluir `draft: true` en ambos `.md`, desplegar y validar en `/blog-preview` (verificando que no aparece en `/blog` ni en `sitemap.xml`).
+- [ ] Al aprobarse para publicación oficial, cambiar a `draft: false` (o eliminar `draft`), verificar `sitemap.xml` y validar `npm run build` dentro de `logic-indicators-web`.

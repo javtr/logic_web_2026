@@ -100,6 +100,8 @@ function App() {
               <Route path="/resources/presets" element={<Presets />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
+              <Route path="/blog-preview" element={<Blog isPreview />} />
+              <Route path="/blog-preview/:slug" element={<BlogPost isPreview />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/license" element={<License />} />
               <Route path="/lic" element={<Navigate to="/license" replace />} />

@@ -8,6 +8,7 @@ author: "Logic Indicators Team"
 category: "Volume Profile"
 tags: ["Market Profile", "TPO", "Volume Profile", "Order Flow", "NinjaTrader 8"]
 readTime: 8
+draft: true
 featured: true
 coverImage: "/blog/market-profile-tpo-levels-ninjatrader-8.jpg"
 ---

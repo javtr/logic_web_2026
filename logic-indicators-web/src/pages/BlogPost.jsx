@@ -10,27 +10,34 @@ import {
   BlogCTA,
   BlogCard,
 } from '../components/blog';
-import { getPostBySlug, getRelatedPosts } from '../data/blog';
-import { ArrowLeft, Calendar, Clock, Sparkles } from 'lucide-react';
+import {
+  getPostBySlug,
+  getDraftPostBySlug,
+  getRelatedPosts,
+} from '../data/blog';
+import { ArrowLeft, Calendar, Clock, Eye, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
-export const BlogPost = () => {
+export const BlogPost = ({ isPreview = false }) => {
   const { slug } = useParams();
   const { language } = useLanguage();
+  const basePath = isPreview ? '/blog-preview' : '/blog';
 
-  const post = getPostBySlug(slug, language);
+  const post = isPreview
+    ? getDraftPostBySlug(slug, language)
+    : getPostBySlug(slug, language);
 
-  // Si el post no existe en este idioma, redirige a /blog
+  // Si el post no existe en este idioma o estado, redirige a la ruta base correspondiente
   if (!post) {
-    return <Navigate to="/blog" replace />;
+    return <Navigate to={basePath} replace />;
   }
 
-  // Si se accedió por un slug alternativo (ej. en español), normalizar a la URL oficial en inglés
+  // Si se accedió por un slug alternativo (ej. en español), normalizar al slug canónico
   if (slug !== post.slug) {
-    return <Navigate to={`/blog/${post.slug}`} replace />;
+    return <Navigate to={`${basePath}/${post.slug}`} replace />;
   }
 
   const { frontmatter, content, headings } = post;
@@ -47,7 +54,9 @@ export const BlogPost = () => {
     tags,
   } = frontmatter;
 
-  const relatedPosts = getRelatedPosts(slug, category, language, 3);
+  const relatedPosts = isPreview
+    ? []
+    : getRelatedPosts(slug, category, language, 3);
 
   const formattedDate = (() => {
     try {
@@ -94,6 +103,7 @@ export const BlogPost = () => {
         title={pageTitle}
         description={pageDescription}
         type="article"
+        noindex={isPreview}
         image={coverImage}
         imageAlt={title}
         publishedTime={date}
@@ -101,24 +111,47 @@ export const BlogPost = () => {
         section={category}
         tags={tags}
       />
-      <BreadcrumbJsonLd
-        items={[
-          { name: language === 'es' ? 'Inicio' : 'Home', path: '/' },
-          { name: 'Blog', path: '/blog' },
-          { name: title, path: `/blog/${slug}` },
-        ]}
-      />
-      <ArticleJsonLd post={post} />
+      {!isPreview && (
+        <>
+          <BreadcrumbJsonLd
+            items={[
+              { name: language === 'es' ? 'Inicio' : 'Home', path: '/' },
+              { name: 'Blog', path: '/blog' },
+              { name: title, path: `/blog/${slug}` },
+            ]}
+          />
+          <ArticleJsonLd post={post} />
+        </>
+      )}
 
       <article className="container mx-auto px-6 max-w-5xl">
+        {isPreview && (
+          <div className="mb-6 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-center gap-2.5">
+            <Eye size={15} className="shrink-0 text-amber-300" />
+            <span>
+              {language === 'es'
+                ? 'Modo revisión (URL privada no indexada): este artículo aún es borrador y no aparece en /blog.'
+                : 'Staging review mode (unindexed private URL): this article is still a draft and is not listed on /blog.'}
+            </span>
+          </div>
+        )}
+
         {/* Enlace Volver */}
         <div className="mb-8">
           <Link
-            to="/blog"
+            to={basePath}
             className="inline-flex items-center gap-2 text-xs font-semibold text-text-muted hover:text-accent-primary transition-colors duration-200"
           >
             <ArrowLeft size={15} />
-            <span>{language === 'es' ? 'Volver a todos los artículos' : 'Back to all articles'}</span>
+            <span>
+              {isPreview
+                ? language === 'es'
+                  ? 'Volver a vista previa'
+                  : 'Back to staging preview'
+                : language === 'es'
+                  ? 'Volver a todos los artículos'
+                  : 'Back to all articles'}
+            </span>
           </Link>
         </div>
 
@@ -168,7 +201,7 @@ export const BlogPost = () => {
               </div>
             </div>
 
-            <BlogShareButtons title={title} slug={slug} />
+            <BlogShareButtons title={title} slug={slug} basePath={basePath} />
           </div>
         </header>
 
@@ -225,7 +258,7 @@ export const BlogPost = () => {
                   ? '¿Te resultó útil este análisis? Compártelo:'
                   : 'Did you find this analysis useful? Share it:'}
               </span>
-              <BlogShareButtons title={title} slug={slug} />
+              <BlogShareButtons title={title} slug={slug} basePath={basePath} />
             </div>
 
             {/* CTA de Conversión */}

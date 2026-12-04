@@ -8,7 +8,7 @@ author: "Logic Indicators Team"
 category: "Order Flow"
 tags: ["Order Flow", "Footprint", "Big Trades", "Auction Market Theory", "Absorption"]
 readTime: 8
-featured: false
+featured: true
 coverImage: "/blog/absorcion-institucional-order-flow.jpg"
 ---
 

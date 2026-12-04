@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ArrowRight, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/languageContext';
 
-export const BlogFeaturedCard = ({ post }) => {
+export const BlogFeaturedCard = ({ post, basePath = '/blog' }) => {
   const { language } = useLanguage();
   if (!post) return null;
 
@@ -28,7 +28,7 @@ export const BlogFeaturedCard = ({ post }) => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-center">
         {/* Imagen de Portada (7 cols en desktop) */}
         <Link
-          to={`/blog/${slug}`}
+          to={`${basePath}/${slug}`}
           className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:h-[420px] overflow-hidden bg-dark-950 block"
         >
           {coverImage ? (
@@ -72,7 +72,7 @@ export const BlogFeaturedCard = ({ post }) => {
 
           {/* Título Principal */}
           <h2 className="text-2xl md:text-3xl font-extrabold text-white group-hover:text-accent-primary transition-colors duration-200 leading-snug mb-4">
-            <Link to={`/blog/${slug}`}>{title}</Link>
+            <Link to={`${basePath}/${slug}`}>{title}</Link>
           </h2>
 
           {/* Extracto */}
@@ -92,7 +92,7 @@ export const BlogFeaturedCard = ({ post }) => {
             </div>
 
             <Link
-              to={`/blog/${slug}`}
+              to={`${basePath}/${slug}`}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent-primary/10 hover:bg-accent-primary text-accent-primary hover:text-dark-950 font-semibold text-xs transition-all duration-200"
             >
               <span>{language === 'es' ? 'Leer artículo completo' : 'Read full article'}</span>

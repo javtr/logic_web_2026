@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { Share2, Check, Link as LinkIcon, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../../context/languageContext';
 
-export const BlogShareButtons = ({ title, slug }) => {
+export const BlogShareButtons = ({ title, slug, basePath = '/blog' }) => {
   const { language } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   const url = typeof window !== 'undefined'
-    ? `${window.location.origin}/blog/${slug}`
-    : `https://logicindicators.com/blog/${slug}`;
+    ? `${window.location.origin}${basePath}/${slug}`
+    : `https://logicindicators.com${basePath}/${slug}`;
 
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);

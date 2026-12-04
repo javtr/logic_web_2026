@@ -12,21 +12,32 @@ import {
 } from '../components/blog';
 import {
   getAllPosts,
+  getDraftPosts,
   getFeaturedPost,
   getCategories,
 } from '../data/blog';
 import { buildBlogCollectionJsonLd } from '../data/blog/schema';
-import { Newspaper, Sparkles } from 'lucide-react';
+import { Eye, Newspaper } from 'lucide-react';
 
-export const Blog = () => {
+export const Blog = ({ isPreview = false }) => {
   const { language } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const basePath = isPreview ? '/blog-preview' : '/blog';
 
-  // Artículos según idioma
-  const allPosts = useMemo(() => getAllPosts(language), [language]);
-  const featuredPost = useMemo(() => getFeaturedPost(language), [language]);
-  const categories = useMemo(() => getCategories(language), [language]);
+  // Artículos según idioma y modo (oficial o vista previa de borradores)
+  const allPosts = useMemo(
+    () => (isPreview ? getDraftPosts(language) : getAllPosts(language)),
+    [language, isPreview]
+  );
+  const featuredPost = useMemo(
+    () => (isPreview ? null : getFeaturedPost(language)),
+    [language, isPreview]
+  );
+  const categories = useMemo(
+    () => getCategories(language, { draftOnly: isPreview }),
+    [language, isPreview]
+  );
 
   // Filtrado reactivo por categoría y búsqueda
   const filteredPosts = useMemo(() => {
@@ -67,8 +78,11 @@ export const Blog = () => {
     return filteredPosts;
   }, [filteredPosts, activeCategory, searchQuery, featuredPost]);
 
-  const seoTitle =
-    language === 'es'
+  const seoTitle = isPreview
+    ? language === 'es'
+      ? 'Vista Previa de Blog (Borradores) | Logic Indicators'
+      : 'Blog Staging Preview (Drafts) | Logic Indicators'
+    : language === 'es'
       ? 'Blog de Order Flow, Volume Profile y Futuros | Logic Indicators'
       : 'Order Flow, Volume Profile & Futures Blog | Logic Indicators';
 
@@ -79,30 +93,51 @@ export const Blog = () => {
 
   const collectionJsonLd = useMemo(
     () =>
-      buildBlogCollectionJsonLd({
-        posts: allPosts,
-        language,
-        title: seoTitle,
-        description: seoDesc,
-      }),
-    [allPosts, language, seoTitle, seoDesc]
+      isPreview
+        ? null
+        : buildBlogCollectionJsonLd({
+            posts: allPosts,
+            language,
+            title: seoTitle,
+            description: seoDesc,
+          }),
+    [allPosts, language, seoTitle, seoDesc, isPreview]
   );
 
   return (
     <div className="min-h-screen bg-dark-900 text-text-main pt-12 pb-24">
-      <SEO title={seoTitle} description={seoDesc} type="website" />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(collectionJsonLd)}</script>
-      </Helmet>
-
-      <BreadcrumbJsonLd
-        items={[
-          { name: language === 'es' ? 'Inicio' : 'Home', path: '/' },
-          { name: 'Blog', path: '/blog' },
-        ]}
+      <SEO
+        title={seoTitle}
+        description={seoDesc}
+        type="website"
+        noindex={isPreview}
       />
+      {!isPreview && collectionJsonLd && (
+        <Helmet>
+          <script type="application/ld+json">{JSON.stringify(collectionJsonLd)}</script>
+        </Helmet>
+      )}
+
+      {!isPreview && (
+        <BreadcrumbJsonLd
+          items={[
+            { name: language === 'es' ? 'Inicio' : 'Home', path: '/' },
+            { name: 'Blog', path: '/blog' },
+          ]}
+        />
+      )}
 
       <div className="container mx-auto px-6 max-w-7xl">
+        {isPreview && (
+          <div className="mb-8 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-center justify-center gap-2 text-center">
+            <Eye size={15} className="shrink-0 text-amber-300" />
+            <span>
+              {language === 'es'
+                ? 'Modo revisión (URL privada no indexada): aquí solo aparecen borradores pendientes de aprobación antes de pasar a /blog.'
+                : 'Staging review mode (unindexed private URL): only draft articles pending approval appear here before publishing to /blog.'}
+            </span>
+          </div>
+        )}
         {/* Hero Section */}
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-accent-primary/10 text-accent-primary border border-accent-primary/20 mb-4">
@@ -152,7 +187,7 @@ export const Blog = () => {
         {/* Featured Post (solo si no hay búsqueda activa y categoría es 'all') */}
         {activeCategory === 'all' && !searchQuery.trim() && featuredPost && (
           <div className="mb-14">
-            <BlogFeaturedCard post={featuredPost} />
+            <BlogFeaturedCard post={featuredPost} basePath={basePath} />
           </div>
         )}
 
@@ -186,7 +221,7 @@ export const Blog = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {regularGridPosts.map((post) => (
-                <BlogCard key={post.slug} post={post} />
+                <BlogCard key={post.slug} post={post} basePath={basePath} />
               ))}
             </div>
           </div>
@@ -197,24 +232,34 @@ export const Blog = () => {
               <Newspaper size={24} />
             </div>
             <h3 className="text-lg font-bold text-white mb-2">
-              {language === 'es'
-                ? 'No se encontraron artículos'
-                : 'No articles found'}
+              {isPreview && allPosts.length === 0
+                ? language === 'es'
+                  ? 'No hay borradores en revisión'
+                  : 'No draft articles in review'
+                : language === 'es'
+                  ? 'No se encontraron artículos'
+                  : 'No articles found'}
             </h3>
             <p className="text-sm text-text-muted max-w-sm mx-auto mb-5">
-              {language === 'es'
-                ? 'Prueba ajustando los términos de búsqueda o seleccionando otra categoría.'
-                : 'Try adjusting your search terms or picking another category.'}
+              {isPreview && allPosts.length === 0
+                ? language === 'es'
+                  ? 'Cuando se cree un nuevo artículo con draft: true aparecerá aquí para su revisión.'
+                  : 'Any new article marked with draft: true will appear here for review.'
+                : language === 'es'
+                  ? 'Prueba ajustando los términos de búsqueda o seleccionando otra categoría.'
+                  : 'Try adjusting your search terms or picking another category.'}
             </p>
-            <button
-              onClick={() => {
-                setActiveCategory('all');
-                setSearchQuery('');
-              }}
-              className="px-4 py-2 rounded-xl bg-accent-primary/10 hover:bg-accent-primary text-accent-primary hover:text-dark-950 font-semibold text-xs transition-all duration-200 cursor-pointer"
-            >
-              {language === 'es' ? 'Ver todos los artículos' : 'View all articles'}
-            </button>
+            {(!isPreview || allPosts.length > 0) && (
+              <button
+                onClick={() => {
+                  setActiveCategory('all');
+                  setSearchQuery('');
+                }}
+                className="px-4 py-2 rounded-xl bg-accent-primary/10 hover:bg-accent-primary text-accent-primary hover:text-dark-950 font-semibold text-xs transition-all duration-200 cursor-pointer"
+              >
+                {language === 'es' ? 'Ver todos los artículos' : 'View all articles'}
+              </button>
+            )}
           </div>
         )}
       </div>
