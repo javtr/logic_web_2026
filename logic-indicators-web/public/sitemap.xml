@@ -273,15 +273,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://logicindicators.com/refund-policy"/>
   </url>
 
-  <!-- BLOG (2 artículos bilingües) -->
+  <!-- BLOG (3 artículos bilingües) -->
   <url>
     <loc>https://logicindicators.com/blog</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/blog"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://logicindicators.com/blog?lang=es"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://logicindicators.com/blog"/>
+  </url>
+  <url>
+    <loc>https://logicindicators.com/blog/market-profile-tpo-5-levels-futures-trading</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/blog/market-profile-tpo-5-levels-futures-trading"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://logicindicators.com/blog/market-profile-tpo-5-levels-futures-trading?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://logicindicators.com/blog/market-profile-tpo-5-levels-futures-trading"/>
   </url>
   <url>
     <loc>https://logicindicators.com/blog/bookmap-alternative-ninjatrader-depth-live</loc>
