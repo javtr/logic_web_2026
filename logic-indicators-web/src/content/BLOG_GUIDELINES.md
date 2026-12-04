@@ -72,10 +72,12 @@ El parser propio (`src/data/blog/frontmatter.js`) lee **una clave por línea** (
 ```yaml
 ---
 title: "Título Claro Orientado a Búsqueda y Valor"
+seoTitle: "Título Corto Optimizado para Google CTR (opcional, 50-60 chars)"
 slug: "english-canonical-slug"
 alternateSlug: "slug-opcional-en-espanol"
 description: "Resumen SEO conciso de ~140-160 caracteres con la propuesta técnica del artículo."
 date: "YYYY-MM-DD"
+updatedAt: "YYYY-MM-DD"
 author: "Equipo Logic Indicators"
 category: "Order Flow"
 tags: ["Order Flow", "Footprint", "Volume Profile", "NinjaTrader 8"]
@@ -86,7 +88,9 @@ coverImage: "/blog/nombre-de-imagen.jpg"
 ```
 
 Notas por campo:
+- **`seoTitle` (opcional):** Permite optimizar el `<title>` de Google y JSON-LD (`50–60` caracteres) sin modificar el `H1` (`title`) que lee el usuario dentro del artículo.
 - **`slug`:** Debe coincidir en `es/` y `en/` para que el cambio de idioma en el navegador mantenga al usuario en el mismo artículo. `alternateSlug` es opcional en el archivo `.md` en español si quieres redirigir una URL en español hacia el `slug` canónico.
+- **`updatedAt` (opcional):** Si actualizas un artículo más adelante, indícalo aquí para refrescar `dateModified` en Schema.org y `lastmod` en `sitemap.xml`.
 - **`category`:** Mantén categorías consistentes (en ES p. ej.: `Order Flow`, `Volume Profile`, `Profundidad & Liquidez`, `Ejecución & Riesgo`; en EN: `Order Flow`, `Volume Profile`, `Depth & Liquidity`, `Execution & Risk`).
 - **`readTime`:** Opcional (si falta, `loader.js` calcula `palabras / 200`, redondeado hacia arriba), pero es buena práctica definirlo explícitamente.
 - **`featured`:** Solo un artículo por idioma debería tener `featured: true` (el destacado principal en `/blog`).

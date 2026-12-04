@@ -60,19 +60,17 @@ export const SEO = ({
   title,
   description,
   image,
+  imageAlt,
   type = 'website',
   noindex = false,
+  publishedTime,
+  modifiedTime,
+  section,
+  tags = [],
 }) => {
   const { language, t } = useLanguage();
   const location = useLocation();
   const path = location.pathname;
-
-  // URL absoluta de esta página (sin query string ni hash).
-  // En desarrollo también funciona porque la lógica de canonical no depende
-  // del entorno: apunta al dominio de producción igualmente. Esto es
-  // deseable: si alguien comparte una URL de localhost, no la queremos
-  // canonicalizada a localhost.
-  const url = `${SITE_URL}${path}`;
 
   // Título final: si ya incluye el nombre del sitio, no lo duplicamos.
   // Si no, lo agregamos con el separador " | ".
@@ -133,6 +131,7 @@ export const SEO = ({
       <meta property="og:description" content={finalDescription} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={finalImageUrl} />
+      {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
       <meta property="og:locale" content={OG_LOCALES[language] || OG_LOCALES.en} />
       {/* og:locale:alternate declara los otros locales disponibles */}
       {SUPPORTED_LANGUAGES
@@ -145,12 +144,29 @@ export const SEO = ({
           />
         ))}
 
+      {/* Metadatos específicos para artículos de blog */}
+      {type === 'article' && publishedTime && (
+        <meta property="article:published_time" content={publishedTime} />
+      )}
+      {type === 'article' && (modifiedTime || publishedTime) && (
+        <meta property="article:modified_time" content={modifiedTime || publishedTime} />
+      )}
+      {type === 'article' && section && (
+        <meta property="article:section" content={section} />
+      )}
+      {type === 'article' &&
+        Array.isArray(tags) &&
+        tags.map((tag) => (
+          <meta key={tag} property="article:tag" content={tag} />
+        ))}
+
       {/* Twitter Card — preview en X (Twitter). summary_large_image
           muestra la imagen grande arriba, ideal para hero shots. */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={finalTitle} />
       <meta name="twitter:description" content={finalDescription} />
       <meta name="twitter:image" content={finalImageUrl} />
+      {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
     </Helmet>
   );
 };

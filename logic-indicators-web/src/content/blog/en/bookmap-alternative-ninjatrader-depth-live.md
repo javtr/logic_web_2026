@@ -1,7 +1,7 @@
 ---
 title: "Bookmap Alternative in NinjaTrader 8: How to Read the Order Book Heatmap with Depth Live"
-slug: "alternativa-bookmap-ninjatrader-depth-live"
-alternateSlug: "bookmap-alternative-ninjatrader-depth-live"
+slug: "bookmap-alternative-ninjatrader-depth-live"
+alternateSlug: "alternativa-bookmap-ninjatrader-depth-live"
 description: "Discover how to visualize historical institutional liquidity and real-time resting depth orders in NinjaTrader 8 without expensive external monthly subscriptions."
 date: "2026-09-24"
 author: "Logic Indicators Team"

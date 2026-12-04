@@ -1,5 +1,6 @@
 // src/pages/Blog.jsx
 import { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '../context/languageContext';
 import { SEO } from '../components/SEO';
 import { BreadcrumbJsonLd } from '../components/BreadcrumbJsonLd';
@@ -14,6 +15,7 @@ import {
   getFeaturedPost,
   getCategories,
 } from '../data/blog';
+import { buildBlogCollectionJsonLd } from '../data/blog/schema';
 import { Newspaper, Sparkles } from 'lucide-react';
 
 export const Blog = () => {
@@ -75,9 +77,23 @@ export const Blog = () => {
       ? 'Artículos, guías y estrategias de Order Flow, Market Depth, Footprint y Volume Profile para NinjaTrader 8. Aprende a operar con ventaja institucional.'
       : 'Articles, guides, and strategies on Order Flow, Market Depth, Footprint, and Volume Profile for NinjaTrader 8. Learn how to trade with institutional edge.';
 
+  const collectionJsonLd = useMemo(
+    () =>
+      buildBlogCollectionJsonLd({
+        posts: allPosts,
+        language,
+        title: seoTitle,
+        description: seoDesc,
+      }),
+    [allPosts, language, seoTitle, seoDesc]
+  );
+
   return (
     <div className="min-h-screen bg-dark-900 text-text-main pt-12 pb-24">
       <SEO title={seoTitle} description={seoDesc} type="website" />
+      <Helmet>
+        <script type="application/ld+json">{JSON.stringify(collectionJsonLd)}</script>
+      </Helmet>
 
       <BreadcrumbJsonLd
         items={[

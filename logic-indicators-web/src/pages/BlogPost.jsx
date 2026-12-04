@@ -34,8 +34,18 @@ export const BlogPost = () => {
   }
 
   const { frontmatter, content, headings } = post;
-  const { title, description, date, author, category, readTime, coverImage, tags } =
-    frontmatter;
+  const {
+    title,
+    seoTitle,
+    description,
+    date,
+    updatedAt,
+    author,
+    category,
+    readTime,
+    coverImage,
+    tags,
+  } = frontmatter;
 
   const relatedPosts = getRelatedPosts(slug, category, language, 3);
 
@@ -52,7 +62,8 @@ export const BlogPost = () => {
     }
   })();
 
-  const pageTitle = `${title} | Logic Indicators`;
+  const headTitle = seoTitle || title;
+  const pageTitle = `${headTitle} | Logic Indicators`;
   const pageDescription = description;
 
   // Custom link renderer para Markdown (enlaces internos via react-router Link)
@@ -72,13 +83,23 @@ export const BlogPost = () => {
     );
   };
 
+  // Lazy-loading y decodificación asíncrona en capturas dentro del artículo
+  const imageRenderer = ({ src, alt, ...props }) => (
+    <img src={src} alt={alt || ''} loading="lazy" decoding="async" {...props} />
+  );
+
   return (
     <div className="min-h-screen bg-dark-900 text-text-main pt-10 pb-24">
       <SEO
         title={pageTitle}
         description={pageDescription}
         type="article"
-        ogImage={coverImage}
+        image={coverImage}
+        imageAlt={title}
+        publishedTime={date}
+        modifiedTime={updatedAt || date}
+        section={category}
+        tags={tags}
       />
       <BreadcrumbJsonLd
         items={[
@@ -173,6 +194,7 @@ export const BlogPost = () => {
                 rehypePlugins={[rehypeSlug, rehypeAutolinkHeadings]}
                 components={{
                   a: linkRenderer,
+                  img: imageRenderer,
                 }}
               >
                 {content}

@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  sitemap.xml — Logic Indicators
-  =============================================================================
-  Sitemap estático con TODAS las URLs públicas del sitio.
+  sitemap.xml — Logic Indicators (generado automáticamente por scripts/generate-sitemap.mjs)
   Soporta indexación bilingüe (en/es) con directrices oficiales de Google:
     - hreflang="en" y x-default: https://logicindicators.com/...
     - hreflang="es":             https://logicindicators.com/...?lang=es
-  =============================================================================
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -14,7 +11,7 @@
   <!-- HOME -->
   <url>
     <loc>https://logicindicators.com/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/"/>
@@ -119,7 +116,7 @@
   <!-- PRICING -->
   <url>
     <loc>https://logicindicators.com/pricing</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/pricing"/>
@@ -250,7 +247,7 @@
   <!-- LEGAL -->
   <url>
     <loc>https://logicindicators.com/privacy</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-18</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/privacy"/>
@@ -259,12 +256,50 @@
   </url>
   <url>
     <loc>https://logicindicators.com/terms</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-18</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/terms"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://logicindicators.com/terms?lang=es"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://logicindicators.com/terms"/>
+  </url>
+  <url>
+    <loc>https://logicindicators.com/refund-policy</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/refund-policy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://logicindicators.com/refund-policy?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://logicindicators.com/refund-policy"/>
+  </url>
+
+  <!-- BLOG (2 artículos bilingües) -->
+  <url>
+    <loc>https://logicindicators.com/blog</loc>
+    <lastmod>2026-09-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/blog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://logicindicators.com/blog?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://logicindicators.com/blog"/>
+  </url>
+  <url>
+    <loc>https://logicindicators.com/blog/bookmap-alternative-ninjatrader-depth-live</loc>
+    <lastmod>2026-09-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/blog/bookmap-alternative-ninjatrader-depth-live"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://logicindicators.com/blog/bookmap-alternative-ninjatrader-depth-live?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://logicindicators.com/blog/bookmap-alternative-ninjatrader-depth-live"/>
+  </url>
+  <url>
+    <loc>https://logicindicators.com/blog/how-to-detect-institutional-absorptions</loc>
+    <lastmod>2026-09-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://logicindicators.com/blog/how-to-detect-institutional-absorptions"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://logicindicators.com/blog/how-to-detect-institutional-absorptions?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://logicindicators.com/blog/how-to-detect-institutional-absorptions"/>
   </url>
 
 </urlset>
