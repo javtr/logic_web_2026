@@ -29,6 +29,9 @@
   "carouselPause": "Pausar carrusel",
   "carouselPlay": "Reproducir carrusel",
   "faqTitle": "Preguntas Frecuentes",
+  "blogTitle": "Análisis de Order Flow y Guías Técnicas",
+  "blogSubtitle": "Aprende a interpretar subastas, Market Profile TPO y huellas institucionales directamente sobre NinjaTrader 8.",
+  "blogViewAll": "Ver todos los artículos",
   "trust": {
     "title": "Transacción 100% Segura",
     "subtitle": "Tu información financiera está completamente protegida. Procesamos todas nuestras transacciones a través de nuestro Merchant of Record autorizado, garantizando un cifrado de grado bancario (AES-256). Nosotros no almacenamos los datos de tu tarjeta ni tu información financiera en ningún momento.",

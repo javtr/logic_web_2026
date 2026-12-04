@@ -21,7 +21,7 @@ const SITE_URL = 'https://logicindicators.com';
 // URLs de redes sociales para `sameAs`. Mismas URLs que el Footer.
 // Mantener sincronizado con src/components/Footer.jsx.
 const SOCIAL_URLS = [
-  'https://discord.gg/EWFehJ9dFu',
+  'https://discord.gg/aM2PNaWzmj',
   'mailto:info@logicindicators.com',
 ];
 
@@ -31,7 +31,7 @@ export const OrganizationJsonLd = () => {
     '@type': 'Organization',
     name: 'Logic Indicators',
     url: SITE_URL,
-    logo: `${SITE_URL}/og-image.jpg`,
+    logo: `${SITE_URL}/logo-publisher.png`,
     image: `${SITE_URL}/og-image.jpg`,
     description:
       'Professional order flow, footprint, volume profile, and big trades indicators for NinjaTrader 8.',

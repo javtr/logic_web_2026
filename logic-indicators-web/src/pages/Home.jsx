@@ -7,10 +7,13 @@ import { PricingSection } from '../components/pricing/PricingSection';
 import { TrustSection } from '../components/pricing/TrustSection';
 import { FAQSection } from '../components/FAQSection';
 import { TestimonialsCarousel } from '../components/TestimonialsCarousel';
+import { BlogCard } from '../components/blog/BlogCard';
 import { SEO } from '../components/SEO';
 import { OrganizationJsonLd } from '../components/OrganizationJsonLd';
 import { resolveImage } from '../data/imageResolver';
 import { getActiveIndicatorIds } from '../data';
+import { getLatestPosts } from '../data/blog';
+import { ArrowRight, Newspaper } from 'lucide-react';
 
 // Helper para renderizar texto con marcas de negrita **texto**
 const renderFormattedText = (text) => {
@@ -36,6 +39,7 @@ export const Home = () => {
   // Si agregás un indicador en INDICATOR_ORDER y en los JSONs, aparece solo.
   // Si lo borrás del JSON, se oculta solo.
   const featuredIndicators = getActiveIndicatorIds(language);
+  const latestPosts = getLatestPosts(language, 3);
 
   return (
     <>
@@ -165,6 +169,41 @@ export const Home = () => {
 
       {/* 5. PREGUNTAS FRECUENTES (FAQ) — componente reusable compartido con /pricing */}
       <FAQSection />
+
+      {/* 5.5 BLOG — Últimos artículos educativos para reforzar SEO y descubrimiento */}
+      {latestPosts.length > 0 && (
+        <section className="px-6 container mx-auto">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-accent-primary/10 text-accent-primary border border-accent-primary/20 mb-3">
+                  <Newspaper size={13} />
+                  <span>{language === 'es' ? 'BLOG & ANÁLISIS' : 'BLOG & RESEARCH'}</span>
+                </div>
+                <h2 className="text-3xl font-bold text-text-main tracking-tight">
+                  {t('home.blogTitle')}
+                </h2>
+                <p className="text-text-muted text-base mt-2 max-w-2xl">
+                  {t('home.blogSubtitle')}
+                </p>
+              </div>
+              <Link
+                to="/blog"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-accent-primary hover:gap-3 transition-all shrink-0"
+              >
+                <span>{t('home.blogViewAll')}</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {latestPosts.map((post) => (
+                <BlogCard key={post.slug} post={post} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 6. CTA FINAL
           Mobile-first (commit actual):

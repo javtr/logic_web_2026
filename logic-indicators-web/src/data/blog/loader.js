@@ -147,6 +147,24 @@ export function getRelatedPosts(currentSlug, category, language = 'es', limit = 
 }
 
 /**
+ * Obtiene los N artículos publicados más recientes en un idioma
+ */
+export function getLatestPosts(language = 'es', limit = 3) {
+  return getAllPosts(language).slice(0, limit);
+}
+
+/**
+ * Obtiene artículos publicados que enlazan internamente a un path específico
+ * (ej. /indicators/logic-profile o /resources/free-indicators).
+ */
+export function getPostsReferencingPath(targetPath, language = 'es', limit = 2) {
+  if (!targetPath) return [];
+  return getAllPosts(language)
+    .filter((post) => post.content.includes(targetPath))
+    .slice(0, limit);
+}
+
+/**
  * Búsqueda de artículos en memoria
  */
 export function searchPosts(query, language = 'es') {

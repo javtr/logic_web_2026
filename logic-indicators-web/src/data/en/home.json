@@ -29,6 +29,9 @@
   "carouselPause": "Pause carousel",
   "carouselPlay": "Play carousel",
   "faqTitle": "Frequently Asked Questions",
+  "blogTitle": "Order Flow Research & Practical Guides",
+  "blogSubtitle": "Learn how to read market auctions, TPO Market Profile, and institutional footprints inside NinjaTrader 8.",
+  "blogViewAll": "View all articles",
   "trust": {
     "title": "100% Secure Transactions",
     "subtitle": "Your financial information is fully protected. We process all transactions through our authorized Merchant of Record payment platform, ensuring bank-grade encryption (AES-256). We never store your card details or financial information at any point.",

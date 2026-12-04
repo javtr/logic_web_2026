@@ -11,6 +11,7 @@ import { useParams } from 'react-router-dom';
 import { useLanguage } from '../context/languageContext';
 import { SEO } from '../components/SEO';
 import { getActiveIndicatorIds } from '../data';
+import { getPostsReferencingPath } from '../data/blog';
 import { resolveImage } from '../data/imageResolver';
 import { IndicatorDetail } from '../components/Indicators/IndicatorDetail';
 import { ProductJsonLd } from '../components/ProductJsonLd';
@@ -69,6 +70,7 @@ export const IndicatorPage = () => {
   const reqKey = `indicators.${indicatorId}.requirement`;
   const reqVal = t(reqKey);
   const requirement = reqVal !== reqKey ? reqVal : null;
+  const relatedBlogPosts = getPostsReferencingPath(`/indicators/${slug}`, language, 2);
 
   return (
     <>
@@ -99,6 +101,7 @@ export const IndicatorPage = () => {
         contentImages={contentImages}
         paragraphs={paragraphs}
         content={longDescription}
+        relatedBlogPosts={relatedBlogPosts}
       />
     </>
   );

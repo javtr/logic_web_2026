@@ -22,7 +22,7 @@ import { Button } from '../Button';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/languageContext';
 import { ZoomableImage } from '../ImageLightbox';
-import { Info, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { Info, ShoppingCart, ArrowLeft, ArrowRight, Newspaper } from 'lucide-react';
 import imgSample from '../../assets/indicators/sample_image.png';
 
 export const IndicatorDetail = ({
@@ -34,8 +34,9 @@ export const IndicatorDetail = ({
   paragraphs = [],
   content = '',
   buyUrl = '/pricing',
+  relatedBlogPosts = [],
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const hasParagraphs = Array.isArray(paragraphs) && paragraphs.length > 0;
 
@@ -77,6 +78,45 @@ export const IndicatorDetail = ({
         ))
       ) : (
         <p className="text-base sm:text-lg leading-relaxed">{content}</p>
+      )}
+
+      {/* 3.5 Guías prácticas relacionadas en el Blog (solo si existen coincidencias) */}
+      {relatedBlogPosts.length > 0 && (
+        <div className="mt-10 rounded-2xl border border-white/10 bg-dark-800/50 p-5 md:p-6">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent-primary">
+              <Newspaper size={14} />
+              <span>
+                {language === 'es'
+                  ? 'Guías prácticas en nuestro Blog'
+                  : 'Practical Guides on Our Blog'}
+              </span>
+            </div>
+            <Link
+              to="/blog"
+              className="text-xs font-semibold text-text-muted hover:text-accent-primary transition-colors"
+            >
+              {language === 'es' ? 'Ver blog →' : 'View blog →'}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {relatedBlogPosts.map((post) => (
+              <Link
+                key={post.slug}
+                to={`/blog/${post.slug}`}
+                className="group flex flex-col justify-between gap-2 rounded-xl border border-white/5 bg-dark-900/60 p-4 hover:border-accent-primary/40 transition-colors"
+              >
+                <span className="text-sm font-semibold text-text-main group-hover:text-accent-primary transition-colors line-clamp-2">
+                  {post.frontmatter.title}
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs text-text-muted group-hover:text-accent-primary transition-colors">
+                  <span>{language === 'es' ? 'Leer guía' : 'Read guide'}</span>
+                  <ArrowRight size={13} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* 4. Botones de acción: Comprar y Volver a Indicadores */}

@@ -1,6 +1,6 @@
 // src/components/Navbar.jsx
 import { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/languageContext';
 import { useAuth } from '../hooks/useAuth';
 import { useUserName } from '../hooks/useUserName';
@@ -8,14 +8,17 @@ import { Button } from './Button';
 import { ResourcesDropdown } from './ResourcesDropdown';
 import { MobileMenu } from './MobileMenu';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { Menu, Tag, Gift } from 'lucide-react';
+import { Menu, Tag, Gift, Newspaper } from 'lucide-react';
 import logoSvg from '../assets/logo_logic.svg';
 
 export const Navbar = () => {
   const { t } = useLanguage();
+  const { pathname } = useLocation();
   const { isAuthenticated, email } = useAuth();
   const { name: userName } = useUserName();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const isBlogActive = pathname === '/blog' || pathname.startsWith('/blog/');
 
   const handleCloseMobileMenu = useCallback(() => {
     setIsMobileMenuOpen(false);
@@ -53,9 +56,18 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-6 text-sm font-medium text-text-muted whitespace-nowrap">
+          <div className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium text-text-muted whitespace-nowrap">
             <Link to="/indicators" className="hover:text-accent-primary transition-colors">{t('nav.indicators')}</Link>
             <ResourcesDropdown />
+            <Link
+              to="/blog"
+              className={`hover:text-accent-primary transition-colors flex items-center gap-1 ${
+                isBlogActive ? 'text-accent-primary font-semibold' : ''
+              }`}
+            >
+              <Newspaper size={14} className="text-accent-primary" />
+              {t('nav.blog')}
+            </Link>
             <Link
               to="/resources/free-indicators"
               className="hover:text-accent-primary transition-colors flex items-center gap-1"

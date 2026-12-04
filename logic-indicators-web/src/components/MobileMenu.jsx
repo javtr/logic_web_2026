@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronDown, BookOpen, Gift, BarChart3, MessageCircle, Tag, Sliders } from 'lucide-react';
+import { X, ChevronDown, BookOpen, Gift, BarChart3, MessageCircle, Tag, Sliders, Newspaper } from 'lucide-react';
 import { useLanguage } from '../context/languageContext';
 import { useAuth } from '../hooks/useAuth';
 import { useUserName } from '../hooks/useUserName';
@@ -70,7 +70,7 @@ export const MobileMenu = ({ isOpen, onClose }) => {
 
   const isRouteActive = (to) => {
     if (to === '/') return location.pathname === '/';
-    return location.pathname === to || location.pathname.startsWith(to);
+    return location.pathname === to || location.pathname.startsWith(`${to}/`);
   };
 
   const isResourcesActive = location.pathname.startsWith('/resources');
@@ -211,6 +211,22 @@ export const MobileMenu = ({ isOpen, onClose }) => {
                       </motion.ul>
                     )}
                   </AnimatePresence>
+                </li>
+
+                {/* Blog */}
+                <li>
+                  <Link
+                    to="/blog"
+                    onClick={handleLinkClick}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                      isRouteActive('/blog')
+                        ? 'bg-dark-700 text-accent-primary font-semibold'
+                        : 'text-text-muted hover:bg-dark-700 hover:text-accent-primary font-medium'
+                    }`}
+                  >
+                    <Newspaper size={18} />
+                    <span>{t('nav.blog')}</span>
+                  </Link>
                 </li>
 
                 {/* Precios */}

@@ -8,19 +8,24 @@ import { Link } from 'react-router-dom';
 import { ZoomableImage } from '../components/ImageLightbox';
 import { AutoCarousel } from '../components/AutoCarousel';
 import { resolveImage } from '../data/imageResolver';
-import { Download, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react';
+import { getPostsReferencingPath } from '../data/blog';
+import { Download, ArrowRight, Sparkles, CheckCircle2, Newspaper } from 'lucide-react';
 
 const MotionArticle = motion.article;
 
 export const FreeIndicators = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const indicators = t('freeIndicators.indicators') || [];
+  const activeIndicator = indicators.find((item) => item.id === selectedId) || indicators[0];
+  const freeGuidePost =
+    (activeIndicator?.fullVersionSlug &&
+      getPostsReferencingPath(`/indicators/${activeIndicator.fullVersionSlug}`, language, 1)[0]) ||
+    getPostsReferencingPath('/resources/free-indicators', language, 1)[0];
   const downloadCta = t('freeIndicators.downloadCta') || 'Descargar ahora';
   const viewFullCta = t('freeIndicators.viewFullCta') || 'Ver versión completa';
 
   // Control del indicador activo (por defecto el primero)
   const [selectedId, setSelectedId] = useState(() => indicators[0]?.id || 'profile-free');
-  const activeIndicator = indicators.find((item) => item.id === selectedId) || indicators[0];
 
   const contentImages = (activeIndicator?.contentImages || [])
     .map(resolveImage)
@@ -212,6 +217,27 @@ export const FreeIndicators = () => {
                       </Link>
                     )}
                   </div>
+
+                  {freeGuidePost && (
+                    <div className="pt-4 border-t border-dark-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                      <div className="flex items-center gap-2.5 text-text-muted min-w-0">
+                        <Newspaper size={16} className="text-accent-primary shrink-0" />
+                        <span className="truncate">
+                          {language === 'es' ? 'Guía relacionada:' : 'Related guide:'}{' '}
+                          <strong className="font-medium text-text-main">
+                            {freeGuidePost.frontmatter.title}
+                          </strong>
+                        </span>
+                      </div>
+                      <Link
+                        to={`/blog/${freeGuidePost.slug}`}
+                        className="inline-flex items-center gap-1.5 font-semibold text-accent-primary hover:underline shrink-0"
+                      >
+                        <span>{language === 'es' ? 'Leer guía en el Blog' : 'Read guide on Blog'}</span>
+                        <ArrowRight size={15} />
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </MotionArticle>
             </AnimatePresence>
