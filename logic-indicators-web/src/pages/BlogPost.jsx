@@ -3,6 +3,7 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import { useLanguage } from '../context/languageContext';
 import { SEO } from '../components/SEO';
 import { BreadcrumbJsonLd } from '../components/BreadcrumbJsonLd';
+import { ZoomableImage } from '../components/ImageLightbox';
 import {
   ArticleJsonLd,
   BlogTOC,
@@ -92,9 +93,18 @@ export const BlogPost = ({ isPreview = false }) => {
     );
   };
 
-  // Lazy-loading y decodificación asíncrona en capturas dentro del artículo
+  // Lazy-loading, decodificación asíncrona y lupa (+) para ampliar capturas
   const imageRenderer = ({ src, alt, ...props }) => (
-    <img src={src} alt={alt || ''} loading="lazy" decoding="async" {...props} />
+    <ZoomableImage
+      src={src}
+      alt={alt || ''}
+      loading="lazy"
+      decoding="async"
+      showZoomButton
+      wrapperClassName="my-6"
+      className="!my-0 w-full"
+      {...props}
+    />
   );
 
   return (
@@ -208,12 +218,15 @@ export const BlogPost = ({ isPreview = false }) => {
         {/* Imagen de Portada Principal */}
         {coverImage && (
           <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden border border-white/10 mb-12 shadow-2xl bg-dark-950">
-            <img
+            <ZoomableImage
               src={coverImage}
               alt={title}
+              loading="eager"
+              showZoomButton
+              wrapperClassName="w-full h-full"
               className="w-full h-full object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-dark-900/60 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark-900/60 via-transparent to-transparent" />
           </div>
         )}
 

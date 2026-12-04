@@ -8,7 +8,6 @@ author: "Logic Indicators Team"
 category: "Volume Profile"
 tags: ["Market Profile", "TPO", "Volume Profile", "Order Flow", "NinjaTrader 8"]
 readTime: 8
-draft: true
 featured: true
 coverImage: "/blog/market-profile-tpo-levels-ninjatrader-8.jpg"
 ---
@@ -37,7 +36,7 @@ Put simply, every letter column maps out the horizontal footprint of a 30-minute
 
 While Volume Profile answers **how many contracts** traded at each price, Market Profile answers **how much time** price spent negotiating there and in what sequence the session developed.
 
-It is never a question of choosing one over the other. Both act as complementary analytical layers.
+It is never a question of choosing one over the other. Both act as complementary analytical layers, and you can download our [free Market Profile and Volume Profile tool](/resources/free-indicators) to plot up to 3 profiles in NinjaTrader 8.
 
 ---
 
@@ -63,7 +62,7 @@ Consider a concrete **S&P 500 futures** session breakdown (November 9):
 * **Reaction near 7,577:** A prior pocket of Single Prints triggered an immediate market response on the revisit.
 * **Pause around 7,600:** Another isolated Single Print zone marked the exact area where directional momentum stalled.
 
-The key takeaway is that several of these levels **do not line up with traditional POC or Value Area boundaries**. Relying exclusively on Volume Profile leaves you navigating without these intermediate structural borders.
+The key takeaway is that several of these levels **do not line up with traditional POC or Value Area boundaries**. Relying exclusively on Volume Profile leaves you navigating without these intermediate structural borders — something you can already plot directly on your charts with our [free NinjaTrader 8 tool](/resources/free-indicators) (up to 3 profiles).
 
 ---
 

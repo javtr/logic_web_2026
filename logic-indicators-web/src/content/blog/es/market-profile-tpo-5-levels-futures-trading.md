@@ -9,7 +9,6 @@ author: "Equipo Logic Indicators"
 category: "Volume Profile"
 tags: ["Market Profile", "TPO", "Volume Profile", "Order Flow", "NinjaTrader 8"]
 readTime: 8
-draft: true
 featured: true
 coverImage: "/blog/market-profile-tpo-levels-ninjatrader-8.jpg"
 ---
@@ -38,7 +37,7 @@ Dicho de forma directa: cada letra equivale a la huella horizontal de una vela d
 
 Mientras el Volume Profile responde **cuántos contratos** se intercambiaron en cada precio, el Market Profile responde **cuánto tiempo** permaneció el precio negociando allí y en qué secuencia se construyó la sesión.
 
-No se trata de elegir una herramienta sobre la otra. Ambas trabajan en capas complementarias.
+No se trata de elegir una herramienta sobre la otra. Ambas trabajan en capas complementarias, y puedes descargar nuestra [herramienta gratuita de Market Profile y Volume Profile](/resources/free-indicators) para dibujar hasta 3 perfiles en NinjaTrader 8.
 
 ---
 
@@ -64,7 +63,7 @@ Veámoslo sobre un ejemplo concreto de sesión en futuros del **S&P 500** (9 de 
 * **Reacción cerca de los 7.577 puntos:** Una franja previa de impresiones únicas actuó como zona de respuesta al volver a ser testeada.
 * **Pausa en torno a los 7.600 puntos:** Otro bloque aislado marcó el punto exacto donde el desplazamiento perdió continuidad temporal.
 
-Lo determinante aquí es que varios de estos niveles **no coinciden con el POC ni con las áreas de valor tradicionales**. Limitar tu mapa únicamente al Volume Profile te obliga a operar sin ver estas fronteras intermedias.
+Lo determinante aquí es que varios de estos niveles **no coinciden con el POC ni con las áreas de valor tradicionales**. Limitar tu mapa únicamente al Volume Profile te obliga a operar sin ver estas fronteras intermedias —algo que ya puedes empezar a trazar en tu gráfico usando nuestra [herramienta gratuita para NinjaTrader 8](/resources/free-indicators) (hasta 3 perfiles).
 
 ---
 

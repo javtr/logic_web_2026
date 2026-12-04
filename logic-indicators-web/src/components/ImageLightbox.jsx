@@ -16,7 +16,7 @@
 // en cada touchmove. El body se bloquea (overflow:hidden) mientras el lightbox está abierto.
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { X, ZoomIn, ZoomOut } from "lucide-react";
 import { useLanguage } from '../context/languageContext';
 
 const MIN_SCALE = 1;
@@ -34,9 +34,12 @@ export const ZoomableImage = ({
   src,
   alt,
   className = "",
+  wrapperClassName = "",
   loading = "lazy",
+  showZoomButton = false,
   ...rest
 }) => {
+  const { language } = useLanguage();
   const [open, setOpen] = useState(false);
 
   // Escuchar el evento popstate (botón atrás del móvil/navegador) solo mientras esté abierto.
@@ -79,23 +82,55 @@ export const ZoomableImage = ({
     }
   }, []);
 
+  const zoomLabel = language === 'es' ? 'Ampliar imagen' : 'Zoom image';
+
+  if (!showZoomButton) {
+    return (
+      <>
+        <img
+          src={src}
+          alt={alt}
+          loading={loading}
+          onClick={handleOpen}
+          className={`cursor-zoom-in ${className}`}
+          {...rest}
+        />
+        {open && <Lightbox src={src} alt={alt} onClose={handleClose} />}
+      </>
+    );
+  }
+
   return (
     <>
-      <img
-        src={src}
-        alt={alt}
-        loading={loading}
-        onClick={handleOpen}
-        className={`cursor-zoom-in ${className}`}
-        {...rest}
-      />
+      <span className={`relative block group ${wrapperClassName}`}>
+        <img
+          src={src}
+          alt={alt}
+          loading={loading}
+          onClick={handleOpen}
+          className={`cursor-zoom-in ${className}`}
+          {...rest}
+        />
+        <button
+          type="button"
+          onClick={handleOpen}
+          aria-label={zoomLabel}
+          title={zoomLabel}
+          className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark-900/85 hover:bg-accent-primary text-white hover:text-dark-950 border border-white/15 hover:border-accent-primary shadow-lg backdrop-blur-md transition-all duration-200 cursor-zoom-in"
+        >
+          <ZoomIn size={16} />
+          <span className="hidden sm:inline text-[11px] font-semibold">
+            {language === 'es' ? 'Ampliar' : 'Zoom'}
+          </span>
+        </button>
+      </span>
       {open && <Lightbox src={src} alt={alt} onClose={handleClose} />}
     </>
   );
 };
 
 const Lightbox = ({ src, alt, onClose }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [scale, setScale] = useState(1);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
 
@@ -253,6 +288,14 @@ const Lightbox = ({ src, alt, onClose }) => {
     }
   };
 
+  const stepZoom = (delta) => {
+    setScale((prev) => {
+      const next = clamp(Number((prev + delta).toFixed(2)), MIN_SCALE, MAX_SCALE);
+      if (next <= 1) setTranslate({ x: 0, y: 0 });
+      return next;
+    });
+  };
+
   const handleBackdropClick = (e) => {
     if (e.target === e.currentTarget) onClose();
   };
@@ -265,14 +308,37 @@ const Lightbox = ({ src, alt, onClose }) => {
       onClick={handleBackdropClick}
       className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center touch-none"
     >
-      <button
-        ref={closeBtnRef}
-        onClick={onClose}
-        className="absolute top-4 right-4 z-10 p-2.5 rounded-full bg-dark-800/80 text-white hover:bg-dark-800 active:scale-95 transition-all border border-white/10"
-        aria-label={t('common.lightbox.close')}
+      <div
+        className="absolute top-4 right-4 z-10 flex items-center gap-2"
+        onClick={(e) => e.stopPropagation()}
       >
-        <X size={22} />
-      </button>
+        <button
+          type="button"
+          onClick={() => stepZoom(-0.75)}
+          disabled={scale <= MIN_SCALE}
+          className="p-2.5 rounded-full bg-dark-800/80 text-white hover:bg-dark-800 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all border border-white/10"
+          aria-label={language === 'es' ? 'Alejar imagen' : 'Zoom out'}
+        >
+          <ZoomOut size={20} />
+        </button>
+        <button
+          type="button"
+          onClick={() => stepZoom(0.75)}
+          disabled={scale >= MAX_SCALE}
+          className="p-2.5 rounded-full bg-dark-800/80 text-white hover:bg-dark-800 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all border border-white/10"
+          aria-label={language === 'es' ? 'Acercar imagen' : 'Zoom in'}
+        >
+          <ZoomIn size={20} />
+        </button>
+        <button
+          ref={closeBtnRef}
+          onClick={onClose}
+          className="p-2.5 rounded-full bg-dark-800/80 text-white hover:bg-dark-800 active:scale-95 transition-all border border-white/10"
+          aria-label={t('common.lightbox.close')}
+        >
+          <X size={22} />
+        </button>
+      </div>
 
       <img
         src={src}
