@@ -8,6 +8,7 @@ import { applyUnlocks, getDisplayName } from "../data/downloads";
 import { useLanguage } from '../context/languageContext';
 import { useAuth } from "../hooks/useAuth";
 import { InstallationWizard } from "../components/dashboard/InstallationWizard";
+import { MachineIdSuccessModal } from "../components/dashboard/MachineIdSuccessModal";
 import { generateInstallationSteps } from "../data/installation";
 
 // Title Case para el nombre del usuario en el header.
@@ -59,8 +60,13 @@ export const Dashboard = () => {
   // vive en generateInstallationSteps() (src/data/installation.js) y se
   // recalcula solo cuando cambia la lista de productos del usuario.
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [isMachineIdModalOpen, setIsMachineIdModalOpen] = useState(false);
   const inputRef = useRef(null);
   const flashTimerRef = useRef(null);
+
+  const handleCloseMachineIdModal = useCallback(() => {
+    setIsMachineIdModalOpen(false);
+  }, []);
 
   const userEmail = localStorage.getItem("logic_user_email");
   const token = localStorage.getItem("logic_token");
@@ -305,6 +311,7 @@ export const Dashboard = () => {
         setStatus({ type: "success", msg: result.message || t('dashboard.machineId.updateSuccessFallback') });
         setIsEditing(false);
         setSavedFlash(true);
+        setIsMachineIdModalOpen(true);
         if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
         flashTimerRef.current = setTimeout(() => setSavedFlash(false), 2500);
       } else {
@@ -713,6 +720,13 @@ export const Dashboard = () => {
         isOpen={isWizardOpen}
         onClose={() => setIsWizardOpen(false)}
         steps={installationSteps}
+        t={t}
+      />
+
+      <MachineIdSuccessModal
+        isOpen={isMachineIdModalOpen}
+        onClose={handleCloseMachineIdModal}
+        machineId={currentMachineId}
         t={t}
       />
     </div>

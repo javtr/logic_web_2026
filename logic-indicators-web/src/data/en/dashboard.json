@@ -21,6 +21,14 @@
     "saving": "Saving...",
     "updateSuccessFallback": "ID updated successfully",
     "updateErrorFallback": "Error updating",
+    "successModal": {
+      "title": "Machine ID Updated!",
+      "message": "Your Machine ID has been updated successfully on your license.",
+      "reloadInstruction": "Now reload your indicators or chart in NinjaTrader 8 (press F5 on the chart) so the changes take effect and everything works properly.",
+      "savedIdLabel": "Active Machine ID",
+      "okButton": "OK",
+      "closeAria": "Close notice"
+    },
     "validation": {
       "empty": "NinjaTrader ID cannot be empty.",
       "invalidChars": "Only uppercase letters and numbers are allowed, without spaces or symbols.",

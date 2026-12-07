@@ -69,7 +69,7 @@
     {
       "id": "cyber-week",
       "theme": "amber",
-      "enabled": true,
+      "enabled": false,
       "startDate": "2026-11-30T21:00:00-05:00",
       "titlePrefix": "CYBER",
       "titleHighlight": "WEEK",

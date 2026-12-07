@@ -21,6 +21,14 @@
     "saving": "Guardando...",
     "updateSuccessFallback": "ID actualizado con éxito",
     "updateErrorFallback": "Error al actualizar",
+    "successModal": {
+      "title": "¡ID Machine actualizado!",
+      "message": "Tu ID Machine ya fue actualizado correctamente en tu licencia.",
+      "reloadInstruction": "Ahora recarga tus indicadores o el gráfico en NinjaTrader 8 (tecla F5 sobre el gráfico) para que tomen los cambios y funcionen correctamente.",
+      "savedIdLabel": "Nuevo ID activo",
+      "okButton": "OK",
+      "closeAria": "Cerrar aviso"
+    },
     "validation": {
       "empty": "El NinjaTrader ID no puede estar vacío.",
       "invalidChars": "Solo se permiten letras mayúsculas y números, sin espacios ni símbolos.",
